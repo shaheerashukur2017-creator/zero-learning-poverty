@@ -10,7 +10,7 @@ In Bangladesh, most children now go to school, but going to school does not tell
 
 Zero Learning Poverty is a short voice check for children from Grade 1 to Grade 5, in both Bangla and English. It has three kinds of users, and each of them signs in through their own school.
 
-Students sign in by tapping two secret pictures, since young children cannot type passwords. They then take a three minute check in which they read a sentence aloud, name a picture in English and answer a question about a short Bangla story.
+Students sign in by tapping two secret pictures, since young children cannot type passwords. They can practise any time with short activities: listening to an English word and finding its picture, building a sentence in the right order, and matching Bangla words to pictures. Once a week they take a three minute check in which they read a sentence aloud, name a picture in English and answer a question about a short Bangla story.
 
 Parents get a report in green, yellow and red, a list of the exact mistakes their child made, and a short summary that is read aloud in Bangla or English, so that a parent who cannot read the report can still understand it. They also get a five minute activity to do with their child at home. One page shows each lesson the teacher taught next to how the child and the whole class did in it, so the parent can see whether the child is being taught properly. Another page lists the parent's duties and the teacher's notices.
 
@@ -22,9 +22,9 @@ We track Bangla and English separately for Bangla version and English version st
 
 Following section 5.3 of the rulebook, this repository only has the frontend at this stage, with sample data. There is no backend, database or AI code yet. These will be built between 11 and 20 December 2026.
 
-The microphone already works. The app asks for permission first, and then checks whether the child actually spoke, for how long, and how fast they read. Nothing is recorded or sent anywhere.
+The microphone already works. The app asks for permission only when the child taps the microphone, and then checks whether the child actually spoke, for how long, and how fast they read. It also keeps a short recording on the device so the adult can play it back. Nothing is uploaded or sent anywhere.
 
-Recognising the exact words the child said is not built yet. For now, after the child speaks, they tap the option closest to what they said, and the app then marks each word as correct, wrong, skipped or extra. That marking is done in `lib/align.js`. In the build phase, speech recognition will replace this manual step.
+Recognising the exact words the child said is not built yet. For now, the child does not mark their own reading, because a child could simply choose the right answer. Instead, a teacher or parent listens, plays back the recording if needed, and taps any word the child read wrong or skipped. This is also how early grade reading tests are usually marked by hand. In the build phase, speech recognition will mark the words automatically, using the word comparison in `lib/align.js`, and the adult check will stay as a backup.
 
 ### Built with
 
@@ -49,7 +49,7 @@ During the build phase, from 11 to 20 December 2026, we will add speech recognit
 
 ### Use of AI and other tools
 
-As required by section 7.2 of the rulebook, we state that Claude, an AI assistant made by Anthropic, was used to help write the code and documentation in this repository, and our team reviewed and edited what it produced. The fonts are Noto Sans Bengali and Nunito from Google Fonts. The only browser features used are the Web Audio API, which only measures loudness, and `speechSynthesis` for reading aloud. No speech recognition, AI model or outside API is used at this stage, and there are no AI generated images or videos.
+As required by section 7.2 of the rulebook, we state that Claude, an AI assistant made by Anthropic, was used to help write the code and documentation in this repository, and our team reviewed and edited what it produced. The fonts are Noto Sans Bengali and Nunito from Google Fonts. The only browser features used are the Web Audio API, which only measures loudness, MediaRecorder, which keeps the playback recording on the device, and `speechSynthesis` for reading aloud. No speech recognition, AI model or outside API is used at this stage, and there are no AI generated images or videos.
 
 ### Team
 
