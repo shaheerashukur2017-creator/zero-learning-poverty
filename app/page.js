@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LangContext } from '../lib/lang';
 import { initialStudents, initialLessons, initialNotices } from '../lib/data';
+import { extraClass3A } from '../lib/roster';
 import { warmUpVoices, stopSpeaking } from '../lib/speech';
 import Header from '../components/Header';
 import InstitutionPicker from '../components/InstitutionPicker';
@@ -17,7 +18,9 @@ export default function Home() {
   const [inst, setInst] = useState(null);
   const [role, setRole] = useState(null);
   const [studentIdx, setStudentIdx] = useState(0);
-  const [students, setStudents] = useState(initialStudents);
+  const [other, setOther] = useState(null); // a student from a class other than Class 3, Section A
+  const [classInfo, setClassInfo] = useState({ cls: 3, sec: 'A', secBn: 'ক' });
+  const [students, setStudents] = useState(() => [...initialStudents(), ...extraClass3A()]);
   const [lessons, setLessons] = useState(initialLessons);
   const [notices, setNotices] = useState(initialNotices);
   const [toastMsg, setToastMsg] = useState(null);
@@ -61,11 +64,24 @@ export default function Home() {
             students={students}
             toast={toast}
             onBack={() => go('role')}
-            onEnter={(idx) => { if (role === 'student') setStudentIdx(idx); go(role); }}
+            onEnter={(info) => {
+              if (role === 'student') {
+                setClassInfo({ cls: info.cls, sec: info.sec, secBn: info.secBn });
+                if (info.idx !== null) { setStudentIdx(info.idx); setOther(null); } else setOther(info.student);
+              }
+              go(role);
+            }}
           />
         )}
         {view === 'student' && (
-          <StudentApp student={students[studentIdx]} toast={toast} onFinish={(patch) => updateStudent(studentIdx, patch)} />
+          <StudentApp
+            student={other || students[studentIdx]}
+            classInfo={classInfo}
+            toast={toast}
+            onFinish={(patch) => (other
+              ? setOther((o) => ({ ...o, ...patch, s: { ...o.s, ...(patch.s || {}) } }))
+              : updateStudent(studentIdx, patch))}
+          />
         )}
         {view === 'parent' && (
           <ParentApp child={students[0]} students={students} lessons={lessons} notices={notices} toast={toast} />
