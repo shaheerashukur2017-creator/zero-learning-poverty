@@ -63,9 +63,6 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
       ]} />
 
       {tab === 'results' && (<>
-        <div className="src"><b>{t('Where does this data come from?', 'এই তথ্য কোথা থেকে আসে?')}</b>{' '}
-          {t("Teachers do not type scores. Every result comes automatically from each child's 3-minute voice check, on a school tablet in class or on a parent's phone at home. Teachers add the class list, the lessons they taught and notices, in \"Add information\".",
-             'শিক্ষকরা নম্বর টাইপ করেন না। প্রতিটি ফল শিশুর ৩ মিনিটের কণ্ঠস্বর যাচাই থেকে নিজে থেকে আসে, ক্লাসে স্কুলের ট্যাবে বা বাড়িতে অভিভাবকের ফোনে। শিক্ষকরা "তথ্য যুক্ত করুন" অংশে শ্রেণির তালিকা, পড়ানো পাঠ ও নোটিশ দেন।')}</div>
         <div className="alert">
           {alertSkill
             ? <><b>{t('Needs attention:', 'নজর দরকার:')}</b> {t(`${alertCount} students need help with ${alertSkill.en}. Suggested: a 10-minute small group tomorrow.`, `${alertCount} জন শিক্ষার্থীর ${alertSkill.bn} বিষয়ে সাহায্য দরকার। পরামর্শ: আগামীকাল ১০ মিনিটের ছোট দল।`)}</>
@@ -102,7 +99,7 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
         {st && (
           <div className="card detail on">
             <h2>{t(st.en, st.bn)} · {vLabel(st.v)} {t('version', 'ভার্সন')}</h2>
-            <p className="note" style={{ marginTop: 0 }}>{t(`Source: automatic voice check · ${st.when[0]}`, `উৎস: স্বয়ংক্রিয় কণ্ঠস্বর যাচাই · ${st.when[1]}`)}</p>
+            <p className="note" style={{ marginTop: 0 }}>{t(`Checked on ${st.when[0]}`, `যাচাইয়ের তারিখ: ${st.when[1]}`)}</p>
             <div className="scores">
               {SKILLS.map((k) => <div key={k.k}><b style={{ color: `var(--${COLOR[level(st.s[k.k])]})` }}>{st.s[k.k]}%</b>{t(k.en, k.bn)}</div>)}
             </div>
@@ -112,7 +109,7 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
               {t(`practise ${weakest(st.s).en} for 10 minutes; a matching home activity has been sent to the parent.`, `${weakest(st.s).bn} ১০ মিনিট অনুশীলন; অভিভাবকের কাছে মিলিয়ে বাড়ির কাজ পাঠানো হয়েছে।`)}</p>
           </div>
         )}
-        <div className="tip"><b>{t('Pattern by curriculum version:', 'কারিকুলাম ভার্সন অনুযায়ী প্রবণতা:')}</b>{' '}
+        <div className="tip"><b>{t('By curriculum version:', 'ভার্সন অনুযায়ী:')}</b>{' '}
           {t(`English speaking: Bangla version ${avgV('bn', 'enSpeak')}% vs English version ${avgV('en', 'enSpeak')}%. Bangla reading: Bangla version ${avgV('bn', 'bnRead')}% vs English version ${avgV('en', 'bnRead')}%.`,
              `ইংরেজি বলা: বাংলা ভার্সন ${avgV('bn', 'enSpeak')}% বনাম ইংরেজি ভার্সন ${avgV('en', 'enSpeak')}%। বাংলা পড়া: বাংলা ভার্সন ${avgV('bn', 'bnRead')}% বনাম ইংরেজি ভার্সন ${avgV('en', 'bnRead')}%।`)}</div>
       </>)}
@@ -122,7 +119,6 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
         return (
           <div className="card" style={{ overflowX: 'auto' }} id="subject-table">
             <h2>{t('Weekly practice by subject', 'বিষয়ভিত্তিক সাপ্তাহিক অনুশীলন')}</h2>
-            <p className="note" style={{ marginTop: 0 }}>{t('Every subject in the Class 3 curriculum has a 4-week plan. Results come in as students finish each week.', 'তৃতীয় শ্রেণির প্রতিটি বিষয়ের ৪ সপ্তাহের পরিকল্পনা আছে। শিক্ষার্থীরা প্রতি সপ্তাহ শেষ করলে ফল চলে আসে।')}</p>
             <table>
               <thead><tr>
                 <th>{t('Subject', 'বিষয়')}</th>

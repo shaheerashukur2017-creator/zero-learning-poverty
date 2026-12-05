@@ -18,12 +18,6 @@ export default function InstitutionPicker({ onPick }) {
 
   return (
     <section>
-      <div className="hero">
-        <h1>{t('Going to school is not the same as learning.', 'স্কুলে যাওয়া মানেই শেখা নয়।')}</h1>
-        <p>{t('A 3-minute voice check shows whether a Grade 1–5 child has really understood Bangla and English, and tells teachers and parents what to do next.',
-              '৩ মিনিটের কণ্ঠস্বর যাচাই দেখায় প্রথম থেকে পঞ্চম শ্রেণির শিশু বাংলা ও ইংরেজি সত্যিই বুঝেছে কি না, এবং শিক্ষক ও অভিভাবককে পরবর্তী করণীয় জানায়।')}</p>
-      </div>
-
       {!div ? (
         <div className="card">
           <h2>{t('Step 1: Choose your division', 'ধাপ ১: আপনার বিভাগ বেছে নিন')}</h2>
@@ -54,8 +48,6 @@ export default function InstitutionPicker({ onPick }) {
         </div>
       )}
 
-      <p className="foot">{t('Working towards UN Sustainable Development Goal 4.1: every child in school, and every child learning.',
-                              'জাতিসংঘ টেকসই উন্নয়ন লক্ষ্য ৪.১-এর পথে: প্রতিটি শিশু স্কুলে, প্রতিটি শিশু শিখছে।')}</p>
     </section>
   );
 }

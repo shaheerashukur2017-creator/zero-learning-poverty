@@ -101,7 +101,6 @@ export default function WeeklyCheck({ cls, progress, faith, onCheck, student, to
 
   return (
     <>
-      <p className="note" style={{ marginTop: 0 }}>{t('Each subject has its own check every week. It only asks about the weeks you have already finished in Practice.', 'প্রতিটি বিষয়ের প্রতি সপ্তাহে আলাদা যাচাই আছে। অনুশীলনে যে সপ্তাহগুলো শেষ করেছ, শুধু সেগুলো থেকেই প্রশ্ন আসে।')}</p>
       <div className="card" id="check-list">
         {CLASS_SUBJECTS[cls].map(([sub]) => {
           const done = summarise(progress[sub]).done;
@@ -140,8 +139,6 @@ export default function WeeklyCheck({ cls, progress, faith, onCheck, student, to
           );
         })}
       </div>
-      <p className="note">{t('🎤 Reading aloud: the child reads Bangla and English sentences aloud and names a picture, and a teacher or parent marks it. It takes about 3 minutes.',
-        '🎤 জোরে পড়া: শিশু বাংলা ও ইংরেজি বাক্য জোরে পড়ে এবং একটি ছবির নাম বলে, আর শিক্ষক বা অভিভাবক মূল্যায়ন করেন। প্রায় ৩ মিনিট লাগে।')}</p>
     </>
   );
 }

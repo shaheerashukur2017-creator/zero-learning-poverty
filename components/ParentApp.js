@@ -67,7 +67,7 @@ function AudioSummary({ child, toast }) {
         <span style={{ fontWeight: 700, fontSize: '.9rem' }}>{idx >= 0 ? idx + 1 : 0} / {sents.length}</span>
       </div>
       <div className="caps">{sents.map((s, i) => <span key={i} className={i === idx ? 'now' : ''}>{s} </span>)}</div>
-      <p className="note">{t('Read aloud for parents who cannot read the report. Captions follow the voice.', 'যাঁরা রিপোর্ট পড়তে পারেন না, তাঁদের জন্য জোরে পড়ে শোনানো হয়। লেখা কণ্ঠের সাথে সাথে চলে।')}</p>
+      <p className="note">{t('Tap ▶ to hear the report.', 'রিপোর্ট শুনতে ▶ চাপুন।')}</p>
     </div>
   );
 }
@@ -133,9 +133,6 @@ export default function ParentApp({ child, students, lessons, notices, toast }) 
       )}
 
       {tab === 'taught' && (<>
-        <div className="tip"><b>{t('Is my child being taught properly?', 'আমার সন্তান কি ঠিকভাবে পড়ানো হচ্ছে?')}</b>{' '}
-          {t('Each lesson the teacher logs is compared with how the class and your child did on that skill. If most of the class is struggling, the school is alerted.',
-             'শিক্ষকের লেখা প্রতিটি পাঠ সেই দক্ষতায় পুরো শ্রেণি ও আপনার সন্তানের ফলের সাথে মেলানো হয়। শ্রেণির বেশিরভাগ পিছিয়ে থাকলে স্কুলকে জানানো হয়।')}</div>
         <div className="card">
           <h2>{t('Lessons taught this week', 'এই সপ্তাহে পড়ানো পাঠ')}</h2>
           {[...lessons].reverse().map((l, i) => {

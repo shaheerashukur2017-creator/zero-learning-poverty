@@ -4,7 +4,7 @@ import { useT } from '../lib/lang';
 export default function RolePicker({ inst, onBack, onPick }) {
   const t = useT();
   const roles = [
-    { r: 'student', ic: '🧒', name: t('Student', 'শিক্ষার্থী'), d: t("Do today's check", 'আজকের যাচাই দাও') },
+    { r: 'student', ic: '🧒', name: t('Student', 'শিক্ষার্থী'), d: t('Practice and weekly checks', 'অনুশীলন ও সাপ্তাহিক যাচাই') },
     { r: 'parent', ic: '👪', name: t('Parent', 'অভিভাবক'), d: t("See your child's learning and your duties", 'সন্তানের শেখা ও আপনার দায়িত্ব দেখুন') },
     { r: 'teacher', ic: '👩‍🏫', name: t('Teacher', 'শিক্ষক'), d: t('See results and add class information', 'ফল দেখুন ও শ্রেণির তথ্য দিন') },
   ];

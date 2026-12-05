@@ -72,8 +72,7 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
             <div className="picgrid" id="pics">
               {PICS.map((p) => <button key={p} className={pics.includes(p) ? 'on' : ''} onClick={() => togglePic(p)}>{p}</button>)}
             </div>
-            <p className="hint">{t('Each child gets their own 2 pictures from the class teacher, so no two children in a section share the same pair.',
-                                  'শ্রেণি শিক্ষক প্রত্যেক শিশুকে আলাদা ২টি ছবি দেন, তাই একই শাখায় দুজনের ছবি একই হয় না।')}</p>
+            <p className="hint">{t('Forgot your pictures? Ask your class teacher.', 'ছবি ভুলে গেছ? শ্রেণি শিক্ষককে জিজ্ঞেস করো।')}</p>
             <button className="btn full" id="lg-go" disabled={pics.length !== 2} onClick={enterStudent}>{t('Sign in', 'সাইন ইন')}</button>
           </>
         )}

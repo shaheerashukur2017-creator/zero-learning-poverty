@@ -8,7 +8,7 @@ export default function Header({ lang, setLang, inst, role, onSignOut }) {
     <header>
       <div className="logo">
         Zero Learning Poverty
-        <small>{role && inst ? `${t(inst.en, inst.bn)} · ${roleName[role]}` : t('Did they really learn?', 'সত্যিই কি শিখল?')}</small>
+        <small>{role && inst ? `${t(inst.en, inst.bn)} · ${roleName[role]}` : t('Class 1 to 5', 'প্রথম থেকে পঞ্চম শ্রেণি')}</small>
       </div>
       <div className="hright">
         {role && <button id="signout" onClick={onSignOut}>{t('Sign out', 'সাইন আউট')}</button>}

@@ -94,7 +94,6 @@ function SubjectPlan({ subject, mode, cls, faith, setFaith, rec, onOpenWeek, onO
       <button className="back" onClick={onBack}>← {t('All subjects', 'সব বিষয়')}</button>
       <h2 style={{ marginBottom: 2 }}>{SUBJECT_INFO[subject].ic} {t(name[0], name[1])}</h2>
       {mode && <span className="mode">{t(mode[0], mode[1])}</span>}
-      <p className="note">{t('Four weeks, one topic each week. Finish a week to open the next one.', 'চার সপ্তাহ, প্রতি সপ্তাহে একটি বিষয়। এক সপ্তাহ শেষ করলে পরেরটি খুলবে।')}</p>
 
       {subject === 'religion' && !faith ? (
         <>
@@ -181,7 +180,6 @@ export default function SubjectPractice({ cls, progress, onResult, faith, setFai
 
   return (
     <>
-      <p className="note" style={{ marginTop: 0 }}>{t('Every subject in your class has a 4-week plan. Do this week\'s practice in each one.', 'তোমার শ্রেণির প্রতিটি বিষয়ের ৪ সপ্তাহের পরিকল্পনা আছে। প্রতিটিতে এই সপ্তাহের অনুশীলন করো।')}</p>
       <div className="grid three" id="subject-grid">
         {subjects.map(([sub, m]) => {
           const sum = summarise(progress[sub]);
@@ -204,7 +202,6 @@ export default function SubjectPractice({ cls, progress, onResult, faith, setFai
       <div className="card" style={{ marginTop: 16, display: 'flex', gap: 14, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <div>
           <b>{t("This week's subject checks", 'এই সপ্তাহের বিষয়ভিত্তিক যাচাই')}</b>
-          <div className="note" style={{ marginTop: 2 }}>{t('A short check in each subject on the weeks you have finished. Your teacher and parent see the result.', 'প্রতিটি বিষয়ে শেষ করা সপ্তাহগুলোর ওপর ছোট যাচাই। ফল তোমার শিক্ষক ও অভিভাবক দেখবেন।')}</div>
         </div>
         <button className="btn" id="start-check" onClick={onStartCheck}>{t('Go to weekly checks ➜', 'সাপ্তাহিক যাচাইয়ে যাও ➜')}</button>
       </div>
