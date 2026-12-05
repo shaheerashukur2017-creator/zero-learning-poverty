@@ -24,6 +24,7 @@ export default function Home() {
   const [students, setStudents] = useState(() => [...initialStudents(), ...extraClass3A()]);
   const [lessons, setLessons] = useState(initialLessons);
   const [notices, setNotices] = useState(initialNotices);
+  const [pending, setPending] = useState([]); // recordings waiting for a teacher or parent to mark
   const [toastMsg, setToastMsg] = useState(null);
   const toastTimer = useRef(null);
 
@@ -43,10 +44,15 @@ export default function Home() {
 
   const signOut = () => { setRole(null); setInst(null); go('institution'); };
 
+  // Mistakes can arrive from several separate check-ins (a weekly check, then
+  // one or more recordings a teacher or parent marks later), so they add up
+  // instead of replacing what was already found.
   const updateStudent = (idx, patch) =>
-    setStudents((list) => list.map((s, i) => (i === idx ? { ...s, ...patch, s: { ...s.s, ...(patch.s || {}) } } : s)));
+    setStudents((list) => list.map((s, i) => (i === idx ? { ...s, ...patch, s: { ...s.s, ...(patch.s || {}) }, m: patch.m ? [...s.m, ...patch.m] : s.m } : s)));
 
   const signedIn = ['student', 'parent', 'teacher', 'head'].includes(view);
+
+  const removePending = (id) => setPending((list) => list.filter((x) => x.id !== id));
 
   return (
     <LangContext.Provider value={lang}>
@@ -74,23 +80,31 @@ export default function Home() {
             }}
           />
         )}
-        {view === 'student' && (
-          <StudentApp
-            student={other || students[studentIdx]}
-            classInfo={classInfo}
-            toast={toast}
-            onFinish={(patch) => (other
-              ? setOther((o) => ({ ...o, ...patch, s: { ...o.s, ...(patch.s || {}) } }))
-              : updateStudent(studentIdx, patch))}
-          />
-        )}
+        {view === 'student' && (() => {
+          const cur = other || students[studentIdx];
+          const applyPatch = (patch) => (other
+            ? setOther((o) => ({ ...o, ...patch, s: { ...o.s, ...(patch.s || {}) }, m: patch.m ? [...o.m, ...patch.m] : o.m }))
+            : updateStudent(studentIdx, patch));
+          return (
+            <StudentApp
+              student={cur}
+              classInfo={classInfo}
+              toast={toast}
+              onFinish={applyPatch}
+              onRecord={(item) => setPending((list) => [...list, { ...item, studentKey: cur.en, studentLabel: [cur.en, cur.bn], apply: applyPatch }])}
+            />
+          );
+        })()}
         {view === 'parent' && (
-          <ParentApp child={students[0]} students={students} lessons={lessons} notices={notices} toast={toast} />
+          <ParentApp child={students[0]} students={students} lessons={lessons} notices={notices} toast={toast}
+            pending={pending.filter((x) => x.studentKey === students[0].en)} onMarked={removePending} />
         )}
         {view === 'teacher' && (
           <TeacherApp
             students={students}
             toast={toast}
+            pending={pending}
+            onMarked={removePending}
             onAddLesson={(l) => setLessons((ls) => [...ls, l])}
             onAddNotice={(n) => setNotices((ns) => [...ns, n])}
           />
