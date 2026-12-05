@@ -194,6 +194,11 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
           <div className="kpi"><b>41%</b><small>{t('English at class level', 'ইংরেজি শ্রেণি অনুযায়ী')}</small></div>
           <div className="kpi"><b>86%</b><small>{t('Parents who opened the report', 'রিপোর্ট দেখেছেন যে অভিভাবক')}</small></div>
         </div>
+        <div className="alert" style={{ background: '#f3faf9', borderColor: '#bfe0dc' }}>
+          <b style={{ color: 'var(--teal-d)' }}>SDG 4.1.1: </b>
+          {t(`${Math.round(100 * students.filter((x) => x.s.bnRead >= 60 && x.s.bnUnd >= 60).length / students.length)}% of your class reads Bangla at the minimum level (reading and understanding both 60% or more). The head teacher sees this for the whole school.`,
+             `আপনার শ্রেণির ${Math.round(100 * students.filter((x) => x.s.bnRead >= 60 && x.s.bnUnd >= 60).length / students.length)}% শিশু ন্যূনতম স্তরে বাংলা পড়ে (পড়া ও বোঝা দুটিই ৬০% বা বেশি)। প্রধান শিক্ষক পুরো স্কুলের জন্য এটি দেখেন।`)}
+        </div>
         <div className="card">
           <div className="legend" style={{ marginBottom: 10 }}>
             <span style={{ '--c': 'var(--teal)' }}>Bangla / বাংলা</span><span style={{ '--c': 'var(--amber)' }}>English / ইংরেজি</span>

@@ -128,6 +128,17 @@ export default function ParentApp({ child, students, lessons, notices, toast }) 
                 {done ? t('Done today ✓ · teacher notified', 'আজকের কাজ শেষ ✓ · শিক্ষককে জানানো হয়েছে') : t('We did it ✓', 'আমরা করেছি ✓')}
               </button>
             </div>
+            <div className="card lock">
+              <h2>{t('🔒 Home practice pack · Tk 49 a month', '🔒 হোম অনুশীলন প্যাক · মাসে ৪৯ টাকা')}</h2>
+              <p style={{ margin: 0 }}>{t('Optional. A new 10-minute activity every day, chosen for your child\'s weakest skill. The weekly report stays free for every parent.',
+                'ঐচ্ছিক। প্রতিদিন সন্তানের দুর্বল দক্ষতা অনুযায়ী নতুন ১০ মিনিটের কাজ। সাপ্তাহিক রিপোর্ট সব অভিভাবকের জন্য বিনামূল্যে থাকবে।')}</p>
+              <button className="btn alt" style={{ marginTop: 10 }} onClick={() => toast(t('Payment by bKash will open in the full version', 'পূর্ণ সংস্করণে বিকাশে পেমেন্ট খুলবে'))}>{t('Learn more', 'আরও জানুন')}</button>
+            </div>
+            <div className="card">
+              <h2>{t('No smartphone at home?', 'বাসায় স্মার্টফোন নেই?')}</h2>
+              <p style={{ margin: 0 }}>{t('The same weekly report also comes by SMS to any basic phone, in Bangla.', 'একই সাপ্তাহিক রিপোর্ট যেকোনো সাধারণ ফোনে বাংলায় এসএমএসেও আসে।')}</p>
+              <div className="sms" style={{ marginTop: 10 }}><div className="smsfrom">ZLP · 16xxx</div><div className="smsbody">রাফি (৩য় শ্রেণি): বাংলা পড়া ভালো। ইংরেজি বলা দুর্বল। আজ ৫ মিনিট: ছবি দেখিয়ে cat, dog, fish বলতে বলুন।</div></div>
+            </div>
           </div>
         </div>
       )}

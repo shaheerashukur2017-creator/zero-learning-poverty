@@ -10,12 +10,12 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
   const [cls, setCls] = useState(3);
   const [sec, setSec] = useState('A');
   const [name, setName] = useState(0);
-  const [pics, setPics] = useState([]);
-  const [phone, setPhone] = useState('');
+  const [pics, setPics] = useState(['🐶', '⭐']);
+  const [phone, setPhone] = useState('01712345678');
   const [codeSent, setCodeSent] = useState(false);
-  const [code, setCode] = useState('');
-  const [tid, setTid] = useState('T-3021');
-  const [pw, setPw] = useState('');
+  const [code, setCode] = useState('1234');
+  const [tid, setTid] = useState(role === 'head' ? 'H-0001' : 'T-3021');
+  const [pw, setPw] = useState('demo123');
 
   const isLiveClass = cls === 3 && sec === 'A';
   const roster = useMemo(() => (isLiveClass ? students : rosterFor(cls, sec)), [cls, sec, isLiveClass, students]);
@@ -27,6 +27,7 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
     student: ['🧒', t('Student sign in', 'শিক্ষার্থী সাইন ইন')],
     parent: ['👪', t('Parent sign in', 'অভিভাবক সাইন ইন')],
     teacher: ['👩‍🏫', t('Teacher sign in', 'শিক্ষক সাইন ইন')],
+    head: ['🏫', t('Head teacher sign in', 'প্রধান শিক্ষক সাইন ইন')],
   }[role];
 
   const sendCode = () => {
@@ -47,25 +48,26 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
         <div style={{ fontSize: '2.4rem', textAlign: 'center' }}>{head[0]}</div>
         <h2 style={{ textAlign: 'center' }}>{head[1]}</h2>
         <p className="hint" style={{ textAlign: 'center', marginTop: -4 }}>{t(inst.en, inst.bn)}</p>
+        <div className="demo">{t('Demo: sample details are filled in. Press Sign in.', 'ডেমো: নমুনা তথ্য দেওয়া আছে। সাইন ইন চাপুন।')}</div>
 
         {role === 'student' && (
           <>
             <div className="grid two" style={{ gap: 10 }}>
               <div>
                 <label>{t('Your class', 'তোমার শ্রেণি')}</label>
-                <select id="lg-class" value={cls} onChange={(e) => { setCls(+e.target.value); setName(0); setPics([]); }}>
+                <select id="lg-class" value={cls} onChange={(e) => { setCls(+e.target.value); setName(0); setPics(['🐶', '⭐']); }}>
                   {CLASSES.map((c) => <option key={c} value={c}>{t(`Class ${c}`, `${CLASS_BN[c]} শ্রেণি`)}</option>)}
                 </select>
               </div>
               <div>
                 <label>{t('Your section', 'তোমার শাখা')}</label>
-                <select id="lg-sec" value={sec} onChange={(e) => { setSec(e.target.value); setName(0); setPics([]); }}>
+                <select id="lg-sec" value={sec} onChange={(e) => { setSec(e.target.value); setName(0); setPics(['🐶', '⭐']); }}>
                   {SECTIONS.map((s) => <option key={s.en} value={s.en}>{t(`Section ${s.en}`, `শাখা ${s.bn}`)}</option>)}
                 </select>
               </div>
             </div>
             <label>{t('Your name', 'তোমার নাম')}</label>
-            <select id="lg-name" value={name} onChange={(e) => { setName(+e.target.value); setPics([]); }}>
+            <select id="lg-name" value={name} onChange={(e) => { setName(+e.target.value); setPics(['🐶', '⭐']); }}>
               {roster.map((s, i) => <option key={`${s.en}${i}`} value={i}>{t(s.en, s.bn)}</option>)}
             </select>
             <label>{t('Tap your 2 secret pictures', 'তোমার ২টি গোপন ছবিতে চাপ দাও')}</label>
@@ -96,7 +98,7 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
           </>
         )}
 
-        {role === 'teacher' && (
+        {(role === 'teacher' || role === 'head') && (
           <>
             <label>{t('Teacher ID', 'শিক্ষক আইডি')}</label>
             <input type="text" value={tid} onChange={(e) => setTid(e.target.value)} />
