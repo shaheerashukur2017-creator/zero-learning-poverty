@@ -3,7 +3,7 @@ import { useT } from '../lib/lang';
 
 export default function Header({ lang, setLang, inst, role, onSignOut }) {
   const t = useT();
-  const roleName = { student: t('Student', 'শিক্ষার্থী'), parent: t('Parent', 'অভিভাবক'), teacher: t('Teacher', 'শিক্ষক') };
+  const roleName = { student: t('Student', 'শিক্ষার্থী'), parent: t('Parent', 'অভিভাবক'), teacher: t('Teacher', 'শিক্ষক'), head: t('Head teacher', 'প্রধান শিক্ষক') };
   return (
     <header>
       <div className="logo">
