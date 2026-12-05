@@ -11,6 +11,7 @@ import SignIn from '../components/SignIn';
 import StudentApp from '../components/StudentApp';
 import ParentApp from '../components/ParentApp';
 import TeacherApp from '../components/TeacherApp';
+import HeadTeacherApp from '../components/HeadTeacherApp';
 
 export default function Home() {
   const [lang, setLang] = useState('en');
@@ -45,7 +46,7 @@ export default function Home() {
   const updateStudent = (idx, patch) =>
     setStudents((list) => list.map((s, i) => (i === idx ? { ...s, ...patch, s: { ...s.s, ...(patch.s || {}) } } : s)));
 
-  const signedIn = ['student', 'parent', 'teacher'].includes(view);
+  const signedIn = ['student', 'parent', 'teacher', 'head'].includes(view);
 
   return (
     <LangContext.Provider value={lang}>
@@ -94,6 +95,7 @@ export default function Home() {
             onAddNotice={(n) => setNotices((ns) => [...ns, n])}
           />
         )}
+        {view === 'head' && <HeadTeacherApp inst={inst} students={students} toast={toast} />}
       </main>
       <div id="toast" className={toastMsg ? 'on' : ''}>{toastMsg}</div>
     </LangContext.Provider>

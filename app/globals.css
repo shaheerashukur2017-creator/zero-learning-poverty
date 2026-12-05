@@ -146,3 +146,12 @@
   .opt.right{border-color:var(--green);background:#ecfdf3} .opt.wrong{border-color:var(--red);background:#fff1f0}
   .passage{font-size:1.05rem;line-height:1.7;background:#fffbe9;border:2px dashed #f2d57a;border-radius:var(--radius);padding:14px 16px;margin:6px 0 12px}
   .mini{height:8px;background:#eee7d9;border-radius:99px;overflow:hidden} .mini i{display:block;height:100%;background:var(--teal)}
+
+  @media(min-width:760px){.grid.four{grid-template-columns:repeat(4,1fr)}}
+  .demo{background:#fff8e6;border:1px dashed var(--amber);border-radius:12px;padding:8px 12px;font-size:.9rem;margin:0 0 14px}
+  .kpis.four{grid-template-columns:repeat(2,1fr)} @media(min-width:760px){.kpis.four{grid-template-columns:repeat(4,1fr)}}
+  .sdgexplain{border-left:6px solid #e5243b}
+  .tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:.95rem} .tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)} .tbl th{color:var(--muted);font-weight:700}
+  .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  .sms{background:#eef2f6;border-radius:18px;padding:14px;max-width:320px} .smsfrom{font-size:.8rem;color:var(--muted);margin-bottom:6px} .smsbody{background:#fff;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:.95rem}
+  .lock{background:#f3faf9;border:2px dashed var(--teal);}
