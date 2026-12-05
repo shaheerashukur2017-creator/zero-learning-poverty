@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { useT } from '../lib/lang';
 import { SUBJECT_INFO, CLASS_SUBJECTS, faithName, getWeeks, weekTopics, bnNum } from '../lib/curriculum';
 import { pct, summarise, checkOf } from '../lib/progress';
+import { BN_TASKS, EN_TASKS } from '../lib/data';
 import { LevelPill } from './ui';
 import LearningCheck from './LearningCheck';
+import MathQuickCheck from './MathQuickCheck';
 
 const shuffle = (arr) => {
   const a = [...arr];
@@ -79,17 +81,20 @@ function CheckQuiz({ subject, cls, faith, upto, onBack, onDone }) {
   );
 }
 
-export default function WeeklyCheck({ cls, progress, faith, onCheck, student, toast, onFinish, onPractice }) {
+export default function WeeklyCheck({ cls, progress, faith, onCheck, student, toast, onFinish, onRecord, onPractice }) {
   const t = useT();
   const [open, setOpen] = useState(null);
 
-  if (open === 'voice') {
+  if (open === 'voice-bn' || open === 'voice-en') {
     return (
       <>
         <button className="back" onClick={() => setOpen(null)}>← {t('All checks', 'সব যাচাই')}</button>
-        <LearningCheck student={student} toast={toast} onFinish={onFinish} />
+        <LearningCheck tasks={open === 'voice-bn' ? BN_TASKS : EN_TASKS} student={student} toast={toast} onFinish={onFinish} onRecord={onRecord} />
       </>
     );
+  }
+  if (open === 'math-quick') {
+    return <MathQuickCheck cls={cls} onBack={() => setOpen(null)} onCheck={(r) => onCheck('math', r)} />;
   }
   if (open) {
     const upto = summarise(progress[open]).done;
@@ -132,7 +137,12 @@ export default function WeeklyCheck({ cls, progress, faith, onCheck, student, to
                   <button className="btn small" data-check-start={sub} onClick={() => setOpen(sub)}>{t('Start check ➜', 'যাচাই শুরু করো ➜')}</button>
                 )}
                 {(sub === 'bangla' || sub === 'english') && (
-                  <button className="btn small alt" data-voice={sub} onClick={() => setOpen('voice')}>🎤 {t('Reading aloud', 'জোরে পড়া')}</button>
+                  <button className="btn small alt" data-voice={sub} onClick={() => setOpen(sub === 'bangla' ? 'voice-bn' : 'voice-en')}>
+                    🎤 {sub === 'bangla' ? t('Bangla speaking check', 'বাংলা বলার যাচাই') : t('English speaking check', 'ইংরেজি বলার যাচাই')}
+                  </button>
+                )}
+                {sub === 'math' && (
+                  <button className="btn small alt" data-math-quick onClick={() => setOpen('math-quick')}>🔢 {t('Maths check', 'গণিত যাচাই')}</button>
                 )}
               </div>
             </div>

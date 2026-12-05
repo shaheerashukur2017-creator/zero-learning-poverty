@@ -5,10 +5,11 @@ import { SKILLS, GRADE_BARS, level, weakest } from '../lib/data';
 import { Tabs, LevelPill } from './ui';
 import { CLASS_SUBJECTS, SUBJECT_INFO, weekTopics, bnNum } from '../lib/curriculum';
 import { loadProgress, summarise, checkOf, pct } from '../lib/progress';
+import ReviewRecordings from './ReviewRecordings';
 
 const COLOR = { g: 'green', y: 'yellow', r: 'red' };
 
-export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }) {
+export default function TeacherApp({ students, toast, pending, onMarked, onAddLesson, onAddNotice }) {
   const t = useT();
   const [tab, setTab] = useState('results');
   const [filter, setFilter] = useState('all');
@@ -57,6 +58,7 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
       <p className="lead">{t('Ms. Farhana Akter · class teacher · tap a student for details', 'মিস ফারহানা আক্তার · শ্রেণি শিক্ষক · বিস্তারিত দেখতে শিক্ষার্থীর নামে চাপুন')}</p>
       <Tabs active={tab} onChange={setTab} tabs={[
         ['results', t('Class results', 'শ্রেণির ফল')],
+        ['review', t(`Review recordings${pending.length ? ` (${pending.length})` : ''}`, `রেকর্ডিং যাচাই${pending.length ? ` (${pending.length})` : ''}`)],
         ['subjects', t('By subject', 'বিষয়ভিত্তিক')],
         ['add', t('Add information', 'তথ্য যুক্ত করুন')],
         ['school', t('Whole school', 'পুরো স্কুল')],
@@ -113,6 +115,13 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
           {t(`English speaking: Bangla version ${avgV('bn', 'enSpeak')}% vs English version ${avgV('en', 'enSpeak')}%. Bangla reading: Bangla version ${avgV('bn', 'bnRead')}% vs English version ${avgV('en', 'bnRead')}%.`,
              `ইংরেজি বলা: বাংলা ভার্সন ${avgV('bn', 'enSpeak')}% বনাম ইংরেজি ভার্সন ${avgV('en', 'enSpeak')}%। বাংলা পড়া: বাংলা ভার্সন ${avgV('bn', 'bnRead')}% বনাম ইংরেজি ভার্সন ${avgV('en', 'bnRead')}%।`)}</div>
       </>)}
+
+      {tab === 'review' && (
+        <>
+          <p className="lead">{t('The child never marks their own reading or speaking. Listen to each recording and mark it yourself.', 'শিশু নিজের পড়া বা বলা নিজে যাচাই করে না। প্রতিটি রেকর্ডিং শুনে নিজে যাচাই করুন।')}</p>
+          <ReviewRecordings items={pending} onMarked={onMarked} />
+        </>
+      )}
 
       {tab === 'subjects' && (() => {
         const all = students.map((s) => loadProgress(3, 'A', s));

@@ -6,6 +6,7 @@ import { speak, stopSpeaking, canSpeak } from '../lib/speech';
 import { Tabs, SkillRow, Legend } from './ui';
 import { SubjectProgress } from './SubjectPractice';
 import { loadProgress, loadFaith } from '../lib/progress';
+import ReviewRecordings from './ReviewRecordings';
 
 function summary(c, lang) {
   const good = SKILLS.filter((s) => level(c.s[s.k]) === 'g');
@@ -72,7 +73,7 @@ function AudioSummary({ child, toast }) {
   );
 }
 
-export default function ParentApp({ child, students, lessons, notices, toast }) {
+export default function ParentApp({ child, students, lessons, notices, toast, pending, onMarked }) {
   const t = useT();
   const [tab, setTab] = useState('report');
   const [done, setDone] = useState(false);
@@ -92,6 +93,7 @@ export default function ParentApp({ child, students, lessons, notices, toast }) 
       <p className="lead">{t(`Grade 3 · Bangla version · results from ${child.when[0]}`, `তৃতীয় শ্রেণি · বাংলা ভার্সন · ফল: ${child.when[1]}`)}</p>
       <Tabs active={tab} onChange={setTab} tabs={[
         ['report', t("Child's report", 'সন্তানের রিপোর্ট')],
+        ['review', t(`Check recordings${pending.length ? ` (${pending.length})` : ''}`, `রেকর্ডিং যাচাই${pending.length ? ` (${pending.length})` : ''}`)],
         ['taught', t('Taught vs learned', 'পড়ানো বনাম শেখা')],
         ['duties', t('My duties & notices', 'আমার দায়িত্ব ও নোটিশ')],
       ]} />
@@ -141,6 +143,13 @@ export default function ParentApp({ child, students, lessons, notices, toast }) 
             </div>
           </div>
         </div>
+      )}
+
+      {tab === 'review' && (
+        <>
+          <p className="lead">{t(`${child.en} recorded these; they are not marked yet. Listen and mark each one yourself, then the report updates.`, `${child.bn} এগুলো রেকর্ড করেছে; এখনও যাচাই হয়নি। শুনে নিজে যাচাই করুন, তারপর রিপোর্ট হালনাগাদ হবে।`)}</p>
+          <ReviewRecordings items={pending} onMarked={onMarked} />
+        </>
       )}
 
       {tab === 'taught' && (<>

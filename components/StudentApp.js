@@ -10,7 +10,7 @@ import { loadProgress, saveProgress, loadFaith, saveFaith } from '../lib/progres
 
 const FACE = { g: '😀', y: '🙂', r: '😕' };
 
-export default function StudentApp({ student, classInfo, toast, onFinish }) {
+export default function StudentApp({ student, classInfo, toast, onFinish, onRecord }) {
   const t = useT();
   const { cls, sec } = classInfo;
   const [tab, setTab] = useState('practice');
@@ -51,7 +51,7 @@ export default function StudentApp({ student, classInfo, toast, onFinish }) {
       )}
       {tab === 'check' && (
         <WeeklyCheck cls={cls} progress={progress} faith={faith} onCheck={onCheck} student={student}
-          toast={toast} onFinish={onFinish} onPractice={() => setTab('practice')} />
+          toast={toast} onFinish={onFinish} onRecord={onRecord} onPractice={() => setTab('practice')} />
       )}
       {tab === 'progress' && (
         <div className="grid two">
