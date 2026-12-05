@@ -1,77 +1,60 @@
-# Zero Learning Poverty: Did they really learn?
+### Zero Learning Poverty
 
-**Aethermind 2026 National Innovation Challenge · Round 1 submission**
-**Category:** Education (Edtech) · **SDG:** Target 4.1, Indicator 4.1.1
+Aethermind 2026 National Innovation Challenge, Round 1 submission. Category: Education (Edtech). SDG target 4.1, indicator 4.1.1.
 
-## The problem
+### What problem we are working on
 
-Bangladesh has enrolled most of its children in school, but enrolment does not show whether they are learning. Teachers, parents and school managers usually find a learning gap only at exam time, when a child may already be years behind. Many working parents have no time to check, and many parents are not confident judging their child's learning.
+In Bangladesh, most children now go to school, but going to school does not tell us whether they are actually learning. A child can attend class every day and still not be able to read a simple sentence. In most cases, teachers, parents and the school find this out only at exam time, and by then the child may already be one or two years behind. Many parents are working and do not have the time to check what their child is learning, and many parents do not have enough education themselves to judge it.
 
-## Our solution
+### What the app does
 
-A voice-based learning check for **Grades 1–5, in Bangla and English**, used by three groups:
+Zero Learning Poverty is a short voice check for children from Grade 1 to Grade 5, in both Bangla and English. It has three kinds of users, and each of them signs in through their own school.
 
-1. **Students** sign in with 2 secret pictures and take a 3-minute check by reading aloud, naming pictures and answering a story question.
-2. **Parents** see a colour report, the exact mistakes found, an audio summary in Bangla or English, and a 5-minute home activity. A "Taught vs learned" page compares each lesson the teacher logged with the child's and the class's results. A duties page lists parent responsibilities and teacher notices.
-3. **Teachers** see class results with automatic alerts, filter by curriculum version (Bangla / English version), log lessons, send notices and upload the class list.
+Students sign in by tapping two secret pictures, since young children cannot type passwords. They then take a three minute check in which they read a sentence aloud, name a picture in English and answer a question about a short Bangla story.
 
-Skills are tracked separately by curriculum version, because Bangla-version and English-version students tend to have different strengths. We will test this in our pilot.
+Parents get a report in green, yellow and red, a list of the exact mistakes their child made, and a short summary that is read aloud in Bangla or English, so that a parent who cannot read the report can still understand it. They also get a five minute activity to do with their child at home. One page shows each lesson the teacher taught next to how the child and the whole class did in it, so the parent can see whether the child is being taught properly. Another page lists the parent's duties and the teacher's notices.
 
-## Status (Round 1)
+Teachers do not type any marks. They see the results of the whole class, get an alert when several students are falling behind in the same skill, and can filter students by Bangla version and English version. They can also log the lessons they taught, send notices to parents and upload the class list.
 
-This repository is a **static frontend prototype** with sample data, built in line with rulebook section 5.3. There is no backend, database or AI code. That will be built during the official build window (11–20 December 2026).
+We track Bangla and English separately for Bangla version and English version students, because from our own experience as students, the two groups have different weaknesses. Bangla version students usually struggle to speak English, and English version students often struggle with Bangla. We plan to test this properly in our pilot.
 
-- The **microphone is live**: the app asks for permission, measures loudness to tell whether the child spoke, and calculates speaking time and reading speed. No audio is recorded or sent anywhere.
-- **Word recognition is not built yet.** After the child speaks, they tap the closest match to what they said. The word-by-word marking of correct, wrong, skipped and extra words (`lib/align.js`) is real logic. Speech recognition replaces the manual choice in the build phase.
+### Where the project stands now
 
-## Tech stack
+Following section 5.3 of the rulebook, this repository only has the frontend at this stage, with sample data. There is no backend, database or AI code yet. These will be built between 11 and 20 December 2026.
 
-- [Next.js](https://nextjs.org) 16 (React 19), exported as a static site and hosted on Vercel
-- Browser Web Audio API (microphone loudness) and Web Speech API `speechSynthesis` (reading text aloud)
+The microphone already works. The app asks for permission first, and then checks whether the child actually spoke, for how long, and how fast they read. Nothing is recorded or sent anywhere.
 
-## Run locally
+Recognising the exact words the child said is not built yet. For now, after the child speaks, they tap the option closest to what they said, and the app then marks each word as correct, wrong, skipped or extra. That marking is done in `lib/align.js`. In the build phase, speech recognition will replace this manual step.
+
+### Built with
+
+Next.js 16 and React 19, exported as a static site and hosted on Vercel. The app also uses two features that come with the browser: the Web Audio API to measure how loud the microphone input is, and the Web Speech API (`speechSynthesis`) to read text aloud.
+
+### Running it on your own computer
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000 in the browser.
 
-## Project structure
+### How the code is organised
 
-| Path | What it does |
-|---|---|
-| `app/page.js` | App state and screen flow: institution → role → sign in → role app |
-| `components/` | Screens: institution picker, role picker, sign-in, student, parent and teacher apps |
-| `components/LearningCheck.js` | The 4-step student check |
-| `lib/align.js` | Word-by-word comparison (edit-distance alignment) |
-| `lib/useMicListener.js` | Microphone permission and loudness detection |
-| `lib/speech.js` | Text-to-speech helpers |
-| `lib/data.js` | Skills, tasks, activities and sample data |
+The main screen flow is in `app/page.js`, which takes the user from choosing the school, to choosing their role, to signing in and then to their own section. The screens are in the `components` folder, and the student check is in `components/LearningCheck.js`. The `lib` folder has the helper code: `align.js` checks the words, `useMicListener.js` handles the microphone, `speech.js` reads text aloud, and `data.js` holds the tasks, activities and sample data.
 
-## Planned for the build phase (11–20 December 2026)
+### What we will build next
 
-- Speech recognition for Bangla and English, replacing the manual "what did you say" step
-- Scoring of accuracy, reading speed and clarity against grade-level benchmarks
-- Per-child skill tracking to flag children likely to fall behind
-- AI-written parent summaries and home activities
-- Real accounts and a database for schools, classes, students and parents
+During the build phase, from 11 to 20 December 2026, we will add speech recognition for Bangla and English, and scoring based on accuracy, reading speed and clarity compared with the child's grade level. We will also add tracking for each child so the app can warn early when a child starts falling behind, parent summaries and home activities written by AI, and real accounts with a database for schools, classes, students and parents.
 
-## AI and third-party tool disclosure
+### Use of AI and other tools
 
-In line with rulebook section 7.2:
+As required by section 7.2 of the rulebook, we state that Claude, an AI assistant made by Anthropic, was used to help write the code and documentation in this repository, and our team reviewed and edited what it produced. The fonts are Noto Sans Bengali and Nunito from Google Fonts. The only browser features used are the Web Audio API, which only measures loudness, and `speechSynthesis` for reading aloud. No speech recognition, AI model or outside API is used at this stage, and there are no AI generated images or videos.
 
-- **AI assistance:** Claude (by Anthropic) was used to help write this repository's code and documentation. Team members reviewed and edited the output.
-- **Fonts:** Noto Sans Bengali and Nunito, from Google Fonts.
-- **Browser APIs:** Web Audio API (loudness only) and Web Speech API `speechSynthesis`. No speech recognition, AI model or outside API is called.
-- No AI-generated images or videos are used.
+### Team
 
-## Team
+Team name: Zero Learning Poverty. Members: to be added.
 
-- Team name: Zero Learning Poverty
-- Members: _[add names, universities and GitHub usernames]_
+### Licence
 
-## Licence
-
-MIT. See `LICENSE`.
+This project is under the MIT licence. The full text is in the LICENSE file.
