@@ -16,6 +16,14 @@ Parents get a report in green, yellow and red, a list of the exact mistakes thei
 
 Teachers do not type any marks. They see the results of the whole class, get an alert when several students are falling behind in the same skill, and can filter students by Bangla version and English version. They can also log the lessons they taught, send notices to parents and upload the class list.
 
+Head teachers see the whole school. The first page shows SDG indicator 4.1.1, the share of children who reach at least a minimum level in reading and in maths, for Grade 3 (4.1.1(a)) and Grade 5, the end of primary (4.1.1(b)). In this prototype a child counts as reaching the minimum in reading when both Bangla reading and Bangla understanding are 60% or more in the weekly check, and in maths when the average weekly maths practice score is 60% or more. We will check this rule against the national and UNESCO levels during the pilot. The code is in `lib/sdg.js`. The head teacher also sees every class side by side, how many parents got the report by app or by SMS, and the school's plan and price.
+
+Parents without a smartphone get the same weekly report by SMS, and the parent screen shows an example. Parents also see the optional Tk 49 home practice pack; the weekly report stays free.
+
+### Trying the demo
+
+Every sign-in screen is filled in with sample details, so judges can press Sign in straight away. All numbers in the app are sample data.
+
 We track Bangla and English separately for Bangla version and English version students, because from our own experience as students, the two groups have different weaknesses. Bangla version students usually struggle to speak English, and English version students often struggle with Bangla. We plan to test this properly in our pilot.
 
 ### Where the project stands now
