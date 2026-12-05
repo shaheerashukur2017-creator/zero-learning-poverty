@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Zero Learning Poverty – Did they really learn?',
-  description: 'A 3-minute voice check that shows whether a Grade 1–5 child has really learned Bangla and English, with clear reports for teachers, parents and schools.',
+  title: 'Zero Learning Poverty',
+  description: 'Practice, weekly checks and progress for Class 1 to 5 students, parents and teachers.',
 };
 
 export const viewport = { width: 'device-width', initialScale: 1 };
