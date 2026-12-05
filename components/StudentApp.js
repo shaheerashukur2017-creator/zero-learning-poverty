@@ -4,20 +4,26 @@ import { useT } from '../lib/lang';
 import { SKILLS, level } from '../lib/data';
 import { Tabs, SkillRow } from './ui';
 import LearningCheck from './LearningCheck';
+import PracticeActivities from './PracticeActivities';
 
 const FACE = { g: '😀', y: '🙂', r: '😕' };
 
 export default function StudentApp({ student, toast, onFinish }) {
   const t = useT();
-  const [tab, setTab] = useState('check');
+  const [tab, setTab] = useState('practice');
   return (
     <section>
       <h1>{t(`Hi ${student.en}! 👋`, `হ্যালো ${student.bn}! 👋`)}</h1>
       <p className="lead">
-        {t(`Grade 3 · ${student.v === 'bn' ? 'Bangla' : 'English'} version · today's check takes 3 minutes`,
-           `তৃতীয় শ্রেণি · ${student.v === 'bn' ? 'বাংলা' : 'ইংরেজি'} ভার্সন · আজকের যাচাইয়ে ৩ মিনিট লাগবে`)}
+        {t(`Grade 3 · ${student.v === 'bn' ? 'Bangla' : 'English'} version`,
+           `তৃতীয় শ্রেণি · ${student.v === 'bn' ? 'বাংলা' : 'ইংরেজি'} ভার্সন`)}
       </p>
-      <Tabs active={tab} onChange={setTab} tabs={[['check', t("Today's check", 'আজকের যাচাই')], ['progress', t('My progress', 'আমার অগ্রগতি')]]} />
+      <Tabs active={tab} onChange={setTab} tabs={[
+        ['practice', t('Practice', 'অনুশীলন')],
+        ['check', t('Weekly check', 'সাপ্তাহিক যাচাই')],
+        ['progress', t('My progress', 'আমার অগ্রগতি')],
+      ]} />
+      {tab === 'practice' && <PracticeActivities toast={toast} onStartCheck={() => setTab('check')} />}
       {tab === 'check' && <LearningCheck student={student} toast={toast} onFinish={onFinish} />}
       {tab === 'progress' && (
         <div className="card">

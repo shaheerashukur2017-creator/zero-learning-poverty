@@ -4,7 +4,7 @@ import { useT } from '../lib/lang';
 import { SKILLS, TASKS } from '../lib/data';
 import { align, words } from '../lib/align';
 import { speak, stopSpeaking } from '../lib/speech';
-import { useMicListener, requestMicPermission, micAlreadyAllowed } from '../lib/useMicListener';
+import { useMicListener } from '../lib/useMicListener';
 import { SkillRow } from './ui';
 
 const starsFor = (s) => (s >= 100 ? 3 : s >= 70 ? 2 : s > 0 ? 1 : 0);
@@ -12,8 +12,7 @@ const starsFor = (s) => (s >= 100 ? 3 : s >= 70 ? 2 : s > 0 ? 1 : 0);
 export default function LearningCheck({ student, toast, onFinish }) {
   const t = useT();
   const mic = useMicListener();
-  const [micReady, setMicReady] = useState(null); // null = checking, false = ask, true = ready
-  const [gateMsg, setGateMsg] = useState(null);
+  const [micErr, setMicErr] = useState(null);
   const [ti, setTi] = useState(0);
   const [phase, setPhase] = useState('idle'); // idle | heard | nohear | result | done
   const [heard, setHeard] = useState(null);
@@ -25,7 +24,6 @@ export default function LearningCheck({ student, toast, onFinish }) {
   const starTotal = useRef(0);
   const [final, setFinal] = useState(null);
 
-  useEffect(() => { micAlreadyAllowed().then(setMicReady); }, []);
   useEffect(() => () => stopSpeaking(), []);
 
   const task = TASKS[ti];
@@ -38,25 +36,20 @@ export default function LearningCheck({ student, toast, onFinish }) {
     }
   };
 
-  const blockedMsg = t('Microphone permission was blocked. Tap the 🔒 icon next to the web address, set Microphone to "Allow", then tap the button again.',
-                       'মাইক্রোফোনের অনুমতি বন্ধ আছে। ওয়েব ঠিকানার পাশের 🔒 চিহ্নে চাপ দিয়ে Microphone "Allow" করো, তারপর আবার বোতামে চাপ দাও।');
+  const blockedMsg = t('Microphone permission was blocked. Tap the 🔒 icon next to the web address, set Microphone to "Allow", then tap the microphone again. If you opened this link inside another app, open it in Chrome instead.',
+                       'মাইক্রোফোনের অনুমতি বন্ধ আছে। ওয়েব ঠিকানার পাশের 🔒 চিহ্নে চাপ দিয়ে Microphone "Allow" করো, তারপর আবার মাইক্রোফোনে চাপ দাও। অন্য কোনো অ্যাপের ভেতরে খুললে লিংকটি Chrome-এ খোলো।');
   const errorMsg = (code) => ({
     blocked: blockedMsg,
     nomic: t('No microphone was found on this device. Connect one and try again.', 'এই ডিভাইসে কোনো মাইক্রোফোন পাওয়া যায়নি। সংযুক্ত করে আবার চেষ্টা করো।'),
     unsupported: t('This browser cannot use the microphone here. Open the app link in Chrome on your phone or computer.', 'এই ব্রাউজারে এখানে মাইক্রোফোন চালানো যাচ্ছে না। অ্যাপের লিংকটি ফোন বা কম্পিউটারের Chrome-এ খোলো।'),
   }[code]);
 
-  const askMic = async () => {
-    const r = await requestMicPermission();
-    if (r === 'granted') { setMicReady(true); setGateMsg(null); toast(t('Microphone is ready ✓', 'মাইক্রোফোন প্রস্তুত ✓')); }
-    else setGateMsg(errorMsg(r));
-  };
-
-  const resetTask = () => { attempts.current = 0; setPhase('idle'); setHeard(null); setResult(null); setChosen(null); };
+  const resetTask = () => { attempts.current = 0; setPhase('idle'); setHeard(null); setResult(null); setChosen(null); setMicErr(null); };
+  const withoutMic = () => { mic.cancel(); setMicErr(null); setHeard(null); setPhase('heard'); };
 
   const onMic = () => {
     if (mic.listening) { mic.stop(); return; }
-    setPhase('idle'); setHeard(null); setResult(null);
+    setPhase('idle'); setHeard(null); setResult(null); setMicErr(null);
     mic.start(
       ({ spoke, seconds }) => {
         if (!spoke) { setPhase('nohear'); return; }
@@ -68,7 +61,7 @@ export default function LearningCheck({ student, toast, onFinish }) {
         setHeard(info);
         setPhase('heard');
       },
-      (code) => { setMicReady(false); setGateMsg(errorMsg(code)); },
+      (code) => { setMicErr(errorMsg(code)); },
     );
   };
 
@@ -112,7 +105,7 @@ export default function LearningCheck({ student, toast, onFinish }) {
     setPhase('result');
   };
 
-  const retry = () => { setPhase('idle'); setHeard(null); setResult(null); setChosen(null); };
+  const retry = () => { setPhase('idle'); setHeard(null); setResult(null); setChosen(null); setMicErr(null); };
 
   const next = () => {
     if (ti < TASKS.length - 1) { setTi(ti + 1); resetTask(); return; }
@@ -126,25 +119,6 @@ export default function LearningCheck({ student, toast, onFinish }) {
     first.current = {}; mistakes.current = []; starTotal.current = 0;
     setFinal(null); setTi(0); resetTask();
   };
-
-  if (micReady === null) return <div className="card" id="taskcard" />;
-
-  if (!micReady) {
-    return (
-      <div className="card" id="taskcard">
-        <div style={{ textAlign: 'center', padding: '10px 0' }}>
-          <div style={{ fontSize: '3.4rem' }}>🎤</div>
-          <h2>{t('Allow the microphone', 'মাইক্রোফোনের অনুমতি দাও')}</h2>
-          <p style={{ color: 'var(--muted)', maxWidth: 440, margin: '0 auto 14px' }}>
-            {t('This check listens while you read aloud. Your voice is used only to check your reading.', 'এই যাচাই তোমার জোরে পড়া শোনে। তোমার কণ্ঠ শুধু পড়া যাচাইয়ের জন্য ব্যবহার হয়।')}
-          </p>
-          <button className="btn" id="allowmic" onClick={askMic}>{t('Allow microphone', 'মাইক্রোফোন চালু করো')}</button>
-          <p className="note">{t('Your browser will ask for permission. Tap "Allow".', 'তোমার ব্রাউজার অনুমতি চাইবে। "Allow" চাপো।')}</p>
-          {gateMsg && <div className="nohear" style={{ textAlign: 'left' }}>{gateMsg}</div>}
-        </div>
-      </div>
-    );
-  }
 
   if (phase === 'done' && final) {
     return (
@@ -196,6 +170,17 @@ export default function LearningCheck({ student, toast, onFinish }) {
               : phase === 'idle' ? t('Tap the microphone to start', 'শুরু করতে মাইক্রোফোনে চাপ দাও') : ''}
           </div>
         </div>
+        {micErr && (
+          <div className="nohear" id="micerr" style={{ textAlign: 'left' }}>
+            {micErr}
+            <div style={{ marginTop: 8 }}><button className="btn small" id="nomic" onClick={withoutMic}>{t('Continue without the microphone', 'মাইক্রোফোন ছাড়াই চালিয়ে যাও')}</button></div>
+          </div>
+        )}
+        {phase === 'idle' && !micErr && !mic.listening && (
+          <p className="note" style={{ textAlign: 'center' }}>
+            <button className="hear" id="skipmic" onClick={withoutMic}>{t('No microphone? Continue without it', 'মাইক্রোফোন নেই? এটি ছাড়াই চালিয়ে যাও')}</button>
+          </p>
+        )}
         {phase === 'nohear' && (
           <div className="nohear">🔈 {t("I didn't hear anything. Hold the phone closer, tap the microphone and read aloud.", 'কিছু শুনতে পাইনি। ফোনটি কাছে ধরো, মাইক্রোফোনে চাপ দিয়ে জোরে পড়ো।')}</div>
         )}
