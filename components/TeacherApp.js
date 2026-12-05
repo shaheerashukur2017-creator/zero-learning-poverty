@@ -74,7 +74,7 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
               <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{l}</button>
             ))}
           </div>
-          <button className="btn small" onClick={() => toast(t("This week's check sent to 40 students", 'এই সপ্তাহের যাচাই ৪০ জন শিক্ষার্থীর কাছে পাঠানো হয়েছে'))}>
+          <button className="btn small" onClick={() => toast(t("This week's check sent to all 20 students", 'এই সপ্তাহের যাচাই ২০ জন শিক্ষার্থীর সবার কাছে পাঠানো হয়েছে'))}>
             {t("Assign this week's check", 'এই সপ্তাহের যাচাই পাঠান')}
           </button>
         </div>

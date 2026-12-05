@@ -5,18 +5,19 @@ import { SKILLS, level } from '../lib/data';
 import { Tabs, SkillRow } from './ui';
 import LearningCheck from './LearningCheck';
 import PracticeActivities from './PracticeActivities';
+import { CLASS_BN } from '../lib/roster';
 
 const FACE = { g: '😀', y: '🙂', r: '😕' };
 
-export default function StudentApp({ student, toast, onFinish }) {
+export default function StudentApp({ student, classInfo, toast, onFinish }) {
   const t = useT();
   const [tab, setTab] = useState('practice');
   return (
     <section>
       <h1>{t(`Hi ${student.en}! 👋`, `হ্যালো ${student.bn}! 👋`)}</h1>
       <p className="lead">
-        {t(`Grade 3 · ${student.v === 'bn' ? 'Bangla' : 'English'} version`,
-           `তৃতীয় শ্রেণি · ${student.v === 'bn' ? 'বাংলা' : 'ইংরেজি'} ভার্সন`)}
+        {t(`Class ${classInfo.cls} · Section ${classInfo.sec} · ${student.v === 'bn' ? 'Bangla' : 'English'} version`,
+           `${CLASS_BN[classInfo.cls]} শ্রেণি · শাখা ${classInfo.secBn} · ${student.v === 'bn' ? 'বাংলা' : 'ইংরেজি'} ভার্সন`)}
       </p>
       <Tabs active={tab} onChange={setTab} tabs={[
         ['practice', t('Practice', 'অনুশীলন')],

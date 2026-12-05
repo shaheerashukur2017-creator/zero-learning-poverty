@@ -1,11 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useT } from '../lib/lang';
+import { CLASSES, SECTIONS, CLASS_BN, rosterFor } from '../lib/roster';
 
-const PICS = ['🐶', '🍎', '🚗', '⭐', '🐟', '🌸'];
+const PICS = ['🐶', '🍎', '🚗', '⭐', '🐟', '🌸', '🐱', '🌳', '⚽', '🎈', '🦋', '🌙'];
 
 export default function SignIn({ role, inst, students, toast, onBack, onEnter }) {
   const t = useT();
+  const [cls, setCls] = useState(3);
+  const [sec, setSec] = useState('A');
   const [name, setName] = useState(0);
   const [pics, setPics] = useState([]);
   const [phone, setPhone] = useState('');
@@ -14,7 +17,11 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
   const [tid, setTid] = useState('T-3021');
   const [pw, setPw] = useState('');
 
+  const isLiveClass = cls === 3 && sec === 'A';
+  const roster = useMemo(() => (isLiveClass ? students : rosterFor(cls, sec)), [cls, sec, isLiveClass, students]);
+
   const togglePic = (p) => setPics((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p].slice(-2)));
+  const secBn = (s) => SECTIONS.find((x) => x.en === s).bn;
 
   const head = {
     student: ['🧒', t('Student sign in', 'শিক্ষার্থী সাইন ইন')],
@@ -28,6 +35,11 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
     toast(t('Code sent by SMS', 'এসএমএসে কোড পাঠানো হয়েছে'));
   };
 
+  const enterStudent = () => {
+    const student = roster[name];
+    onEnter({ cls, sec, secBn: secBn(sec), idx: isLiveClass ? name : null, student: isLiveClass ? null : student });
+  };
+
   return (
     <section>
       <button className="back" onClick={onBack}>← {t('Back', 'পেছনে')}</button>
@@ -38,18 +50,31 @@ export default function SignIn({ role, inst, students, toast, onBack, onEnter })
 
         {role === 'student' && (
           <>
-            <label>{t('Your class', 'তোমার শ্রেণি')}</label>
-            <select><option>{t('Class 3 · Section A', 'তৃতীয় শ্রেণি · শাখা ক')}</option></select>
+            <div className="grid two" style={{ gap: 10 }}>
+              <div>
+                <label>{t('Your class', 'তোমার শ্রেণি')}</label>
+                <select id="lg-class" value={cls} onChange={(e) => { setCls(+e.target.value); setName(0); setPics([]); }}>
+                  {CLASSES.map((c) => <option key={c} value={c}>{t(`Class ${c}`, `${CLASS_BN[c]} শ্রেণি`)}</option>)}
+                </select>
+              </div>
+              <div>
+                <label>{t('Your section', 'তোমার শাখা')}</label>
+                <select id="lg-sec" value={sec} onChange={(e) => { setSec(e.target.value); setName(0); setPics([]); }}>
+                  {SECTIONS.map((s) => <option key={s.en} value={s.en}>{t(`Section ${s.en}`, `শাখা ${s.bn}`)}</option>)}
+                </select>
+              </div>
+            </div>
             <label>{t('Your name', 'তোমার নাম')}</label>
-            <select id="lg-name" value={name} onChange={(e) => setName(+e.target.value)}>
-              {students.map((s, i) => <option key={s.en} value={i}>{t(s.en, s.bn)}</option>)}
+            <select id="lg-name" value={name} onChange={(e) => { setName(+e.target.value); setPics([]); }}>
+              {roster.map((s, i) => <option key={`${s.en}${i}`} value={i}>{t(s.en, s.bn)}</option>)}
             </select>
             <label>{t('Tap your 2 secret pictures', 'তোমার ২টি গোপন ছবিতে চাপ দাও')}</label>
             <div className="picgrid" id="pics">
               {PICS.map((p) => <button key={p} className={pics.includes(p) ? 'on' : ''} onClick={() => togglePic(p)}>{p}</button>)}
             </div>
-            <p className="hint">{t('Young children use pictures instead of a password.', 'ছোটরা পাসওয়ার্ডের বদলে ছবি ব্যবহার করে।')}</p>
-            <button className="btn full" id="lg-go" disabled={pics.length !== 2} onClick={() => onEnter(name)}>{t('Sign in', 'সাইন ইন')}</button>
+            <p className="hint">{t('Each child gets their own 2 pictures from the class teacher, so no two children in a section share the same pair.',
+                                  'শ্রেণি শিক্ষক প্রত্যেক শিশুকে আলাদা ২টি ছবি দেন, তাই একই শাখায় দুজনের ছবি একই হয় না।')}</p>
+            <button className="btn full" id="lg-go" disabled={pics.length !== 2} onClick={enterStudent}>{t('Sign in', 'সাইন ইন')}</button>
           </>
         )}
 
