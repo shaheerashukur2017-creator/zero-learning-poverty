@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import { useT } from '../lib/lang';
 import { SKILLS, GRADE_BARS, level, weakest } from '../lib/data';
-import { Tabs } from './ui';
+import { Tabs, LevelPill } from './ui';
+import { CLASS_SUBJECTS, SUBJECT_INFO, weekTopics, bnNum } from '../lib/curriculum';
+import { loadProgress, summarise } from '../lib/progress';
 
 const COLOR = { g: 'green', y: 'yellow', r: 'red' };
 
@@ -55,6 +57,7 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
       <p className="lead">{t('Ms. Farhana Akter · class teacher · tap a student for details', 'মিস ফারহানা আক্তার · শ্রেণি শিক্ষক · বিস্তারিত দেখতে শিক্ষার্থীর নামে চাপুন')}</p>
       <Tabs active={tab} onChange={setTab} tabs={[
         ['results', t('Class results', 'শ্রেণির ফল')],
+        ['subjects', t('By subject', 'বিষয়ভিত্তিক')],
         ['add', t('Add information', 'তথ্য যুক্ত করুন')],
         ['school', t('Whole school', 'পুরো স্কুল')],
       ]} />
@@ -113,6 +116,45 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
           {t(`English speaking: Bangla version ${avgV('bn', 'enSpeak')}% vs English version ${avgV('en', 'enSpeak')}%. Bangla reading: Bangla version ${avgV('bn', 'bnRead')}% vs English version ${avgV('en', 'bnRead')}%.`,
              `ইংরেজি বলা: বাংলা ভার্সন ${avgV('bn', 'enSpeak')}% বনাম ইংরেজি ভার্সন ${avgV('en', 'enSpeak')}%। বাংলা পড়া: বাংলা ভার্সন ${avgV('bn', 'bnRead')}% বনাম ইংরেজি ভার্সন ${avgV('en', 'bnRead')}%।`)}</div>
       </>)}
+
+      {tab === 'subjects' && (() => {
+        const all = students.map((s) => loadProgress(3, 'A', s));
+        return (
+          <div className="card" style={{ overflowX: 'auto' }} id="subject-table">
+            <h2>{t('Weekly practice by subject', 'বিষয়ভিত্তিক সাপ্তাহিক অনুশীলন')}</h2>
+            <p className="note" style={{ marginTop: 0 }}>{t('Every subject in the Class 3 curriculum has a 4-week plan. Results come in as students finish each week.', 'তৃতীয় শ্রেণির প্রতিটি বিষয়ের ৪ সপ্তাহের পরিকল্পনা আছে। শিক্ষার্থীরা প্রতি সপ্তাহ শেষ করলে ফল চলে আসে।')}</p>
+            <table>
+              <thead><tr>
+                <th>{t('Subject', 'বিষয়')}</th>
+                <th>{t("This week's topic", 'এই সপ্তাহের বিষয়')}</th>
+                <th>{t('Finished this week', 'এই সপ্তাহ শেষ করেছে')}</th>
+                <th>{t('Class average', 'শ্রেণির গড়')}</th>
+                <th>{t('Need help', 'সাহায্য দরকার')}</th>
+              </tr></thead>
+              <tbody>
+                {CLASS_SUBJECTS[3].map(([sub]) => {
+                  const sums = all.map((p) => summarise(p[sub]));
+                  const wk = Math.min(Math.min(...sums.map((x) => x.done)), 3);
+                  const finished = sums.filter((x) => x.done > wk || x.done === 4).length;
+                  const scored = sums.filter((x) => x.avg !== null);
+                  const avg = scored.length ? Math.round(scored.reduce((a, x) => a + x.avg, 0) / scored.length) : 0;
+                  const help = scored.filter((x) => x.avg < 60).length;
+                  const tp = weekTopics(sub, 3)[wk];
+                  return (
+                    <tr key={sub}>
+                      <td>{SUBJECT_INFO[sub].ic} {t(SUBJECT_INFO[sub].name[0], SUBJECT_INFO[sub].name[1])}</td>
+                      <td>{t(`Week ${wk + 1}: ${tp[0]}`, `সপ্তাহ ${bnNum(wk + 1)}: ${tp[1]}`)}</td>
+                      <td>{t(`${finished} of ${students.length}`, `${bnNum(students.length)} জনের ${bnNum(finished)} জন`)}</td>
+                      <td><LevelPill score={avg} /> <span className="sc">{avg}%</span></td>
+                      <td>{t(`${help} students`, `${bnNum(help)} জন`)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        );
+      })()}
 
       {tab === 'add' && (
         <div className="grid two">

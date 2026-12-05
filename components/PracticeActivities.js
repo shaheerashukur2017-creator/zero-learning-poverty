@@ -13,7 +13,13 @@ const BANGLA_WORDS = [
 ];
 const SENTENCES = [
   { lang: 'en', words: ['I', 'go', 'to', 'school', 'every', 'day.'] },
+  { lang: 'en', words: ['The', 'cat', 'is', 'on', 'the', 'mat.'] },
+  { lang: 'en', words: ['We', 'play', 'football', 'after', 'school.'] },
+  { lang: 'en', words: ['My', 'mother', 'cooks', 'rice', 'for', 'us.'] },
   { lang: 'bn', words: ['আমি', 'রোজ', 'সকালে', 'বই', 'পড়ি।'] },
+  { lang: 'bn', words: ['আমাদের', 'গ্রামে', 'একটি', 'নদী', 'আছে।'] },
+  { lang: 'bn', words: ['পাখিরা', 'আকাশে', 'উড়ে', 'বেড়ায়।'] },
+  { lang: 'bn', words: ['মা', 'আমাকে', 'গল্প', 'শোনান।'] },
 ];
 const ROUNDS = 4;
 
@@ -31,7 +37,7 @@ function makeRounds(list) {
 }
 
 // Listen to a word (or read it) and tap the matching picture.
-function PictureQuiz({ mode, onBack, toast }) {
+export function PictureQuiz({ mode, onBack, toast }) {
   const t = useT();
   const list = mode === 'listen' ? LISTEN_WORDS : BANGLA_WORDS;
   const [rounds, setRounds] = useState(() => makeRounds(list));
@@ -59,7 +65,7 @@ function PictureQuiz({ mode, onBack, toast }) {
 
   return (
     <div className="card" id="practice-card">
-      <button className="back" onClick={onBack}>← {t('All activities', 'সব কাজ')}</button>
+      <button className="back" onClick={onBack}>← {t('Back', 'পেছনে')}</button>
       {done ? (
         <div style={{ textAlign: 'center' }}>
           <h2>{t('Well done! 🎉', 'দারুণ! 🎉')}</h2>
@@ -108,10 +114,11 @@ function PictureQuiz({ mode, onBack, toast }) {
 }
 
 // Tap the words in the right order to build a sentence.
-function SentenceBuilder({ onBack }) {
+export function SentenceBuilder({ onBack, lang }) {
   const t = useT();
+  const list = SENTENCES.filter((x) => !lang || x.lang === lang);
   const [si, setSi] = useState(0);
-  const s = SENTENCES[si];
+  const s = list[si];
   const pool = useMemo(() => shuffle(s.words.map((w, i) => ({ w, i }))), [si]); // eslint-disable-line react-hooks/exhaustive-deps
   const [chosen, setChosen] = useState([]);
   const [checked, setChecked] = useState(null);
@@ -120,11 +127,11 @@ function SentenceBuilder({ onBack }) {
   const remove = (k) => { if (checked) return; setChosen((c) => c.filter((_, j) => j !== k)); };
   const check = () => setChecked(chosen.every((c, k) => c.w === s.words[k]));
   const reset = () => { setChosen([]); setChecked(null); };
-  const nextSentence = () => { setSi((si + 1) % SENTENCES.length); setChosen([]); setChecked(null); };
+  const nextSentence = () => { setSi((si + 1) % list.length); setChosen([]); setChecked(null); };
 
   return (
     <div className="card" id="practice-card">
-      <button className="back" onClick={onBack}>← {t('All activities', 'সব কাজ')}</button>
+      <button className="back" onClick={onBack}>← {t('Back', 'পেছনে')}</button>
       <p className="ask">{s.lang === 'en' ? t('Tap the words in the right order to make an English sentence.', 'শব্দগুলো সঠিক ক্রমে চাপ দিয়ে একটি ইংরেজি বাক্য বানাও।')
         : t('Tap the words in the right order to make a Bangla sentence.', 'শব্দগুলো সঠিক ক্রমে চাপ দিয়ে একটি বাংলা বাক্য বানাও।')}</p>
       <div className="sentence" style={{ minHeight: 80, fontSize: '1.5rem' }}>
@@ -152,38 +159,5 @@ function SentenceBuilder({ onBack }) {
         </div>
       )}
     </div>
-  );
-}
-
-export default function PracticeActivities({ toast, onStartCheck }) {
-  const t = useT();
-  const [open, setOpen] = useState(null);
-  const back = () => { stopSpeaking(); setOpen(null); };
-
-  if (open === 'listen' || open === 'bangla') return <PictureQuiz key={open} mode={open} onBack={back} toast={toast} />;
-  if (open === 'sentence') return <SentenceBuilder onBack={back} />;
-
-  const items = [
-    { id: 'listen', ic: '🎧', en: 'Listen and tap', bn: 'শোনো আর চাপ দাও', d: ['Hear an English word and find its picture.', 'একটি ইংরেজি শব্দ শুনে তার ছবি খুঁজে বের করো।'] },
-    { id: 'sentence', ic: '🧩', en: 'Build a sentence', bn: 'বাক্য বানাও', d: ['Put the words in the right order, in English and Bangla.', 'ইংরেজি ও বাংলায় শব্দগুলো সঠিক ক্রমে সাজাও।'] },
-    { id: 'bangla', ic: '🔤', en: 'Bangla word match', bn: 'বাংলা শব্দ মেলাও', d: ['Read a Bangla word and pick the matching picture.', 'একটি বাংলা শব্দ পড়ে মিলিয়ে ছবি বেছে নাও।'] },
-  ];
-  return (
-    <>
-      <div className="grid three">
-        {items.map((x) => (
-          <button key={x.id} className="rolecard" data-activity={x.id} onClick={() => setOpen(x.id)}>
-            <div className="ic">{x.ic}</div><b>{t(x.en, x.bn)}</b><span className="d">{t(x.d[0], x.d[1])}</span>
-          </button>
-        ))}
-      </div>
-      <div className="card" style={{ marginTop: 16, display: 'flex', gap: 14, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <div>
-          <b>{t("This week's learning check", 'এই সপ্তাহের শেখার যাচাই')}</b>
-          <div className="note" style={{ marginTop: 2 }}>{t('4 short steps, about 3 minutes. Your teacher and parent see the result.', '৪টি ছোট ধাপ, প্রায় ৩ মিনিট। ফল তোমার শিক্ষক ও অভিভাবক দেখবেন।')}</div>
-        </div>
-        <button className="btn" id="start-check" onClick={onStartCheck}>{t('Start the check ➜', 'যাচাই শুরু করো ➜')}</button>
-      </div>
-    </>
   );
 }

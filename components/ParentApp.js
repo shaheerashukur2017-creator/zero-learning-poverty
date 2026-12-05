@@ -4,6 +4,8 @@ import { useT } from '../lib/lang';
 import { SKILLS, ACTIVITIES, DUTIES, LEVEL, level, weakest } from '../lib/data';
 import { speak, stopSpeaking, canSpeak } from '../lib/speech';
 import { Tabs, SkillRow, Legend } from './ui';
+import { SubjectProgress } from './SubjectPractice';
+import { loadProgress, loadFaith } from '../lib/progress';
 
 function summary(c, lang) {
   const good = SKILLS.filter((s) => level(c.s[s.k]) === 'g');
@@ -101,6 +103,10 @@ export default function ParentApp({ child, students, lessons, notices, toast }) 
               <h2>{t(`How is ${child.en} doing?`, `${child.bn} কেমন করছে?`)}</h2>
               {SKILLS.map((k) => <SkillRow key={k.k} skill={k} score={child.s[k.k]} />)}
               <Legend />
+            </div>
+            <div className="card">
+              <h2>{t('Weekly practice in each subject', 'প্রতিটি বিষয়ে সাপ্তাহিক অনুশীলন')}</h2>
+              <SubjectProgress cls={3} progress={loadProgress(3, 'A', child)} faith={loadFaith(3, 'A', child)} />
             </div>
             <div className="card">
               <h2>{t('Mistakes we found', 'যে ভুলগুলো পাওয়া গেছে')}</h2>
