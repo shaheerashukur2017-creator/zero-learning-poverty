@@ -155,3 +155,16 @@
   .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
   .sms{background:#eef2f6;border-radius:18px;padding:14px;max-width:320px} .smsfrom{font-size:.8rem;color:var(--muted);margin-bottom:6px} .smsbody{background:#fff;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:.95rem}
   .lock{background:#f3faf9;border:2px dashed var(--teal);}
+/* ---- Noto Serif + Noto Serif Bengali, no italics, photo header/hero, square edges ---- */
+body,body.bn,button,input,select,textarea,h1,h2,h3,label,.logo,.lead,.note,.hint{font-family:"Noto Serif","Noto Serif Bengali",Georgia,serif}
+body.bn,body.bn *{font-family:"Noto Serif Bengali","Noto Serif",serif}
+em,i,.lead,.note,.hint,label,blockquote,.rolecard span.d,.inst small{font-style:normal}
+:root{--radius:0}
+.card,.hero,.inst,.rolecard,.btn,button.btn,.picgrid button,.lang,.lang button,#signout,input,select,textarea,.pill,.dot,.kpi,.notice,.alert,.tip,.sms,.track,.track i{border-radius:0 !important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("/sangsad.jpg") no-repeat center 68%/cover;opacity:.22}
+header{background:#0b5a54 url("/sangsad.jpg") no-repeat center 60%/cover;position:relative}
+header>*{position:relative;z-index:1}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,40,38,.82),rgba(8,40,38,.55));z-index:0}
+.hero{background:#0f766e url("/sangsad.jpg") no-repeat center 50%/cover;position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,58,54,.78),rgba(10,58,54,.42));z-index:0}
