@@ -10,7 +10,7 @@ In Bangladesh, most children now go to school, but going to school does not tell
 
 Zero Learning Poverty is a short voice check for children from Grade 1 to Grade 5, in both Bangla and English. It has three kinds of users, and each of them signs in through their own school.
 
-Students sign in by tapping two secret pictures, since young children cannot type passwords. They can practise any time with short activities: listening to an English word and finding its picture, building a sentence in the right order, and matching Bangla words to pictures. Once a week they take a three minute check in which they read a sentence aloud, name a picture in English and answer a question about a short Bangla story.
+Students choose their class and section, then sign in by tapping two secret pictures, since young children cannot type passwords. The practice section follows the NCTB primary curriculum, so each class sees its own subjects: Bangla, English (English for Today), Mathematics, Elementary Science or the Class 1 and 2 science and society subject, Bangladesh and Global Studies, Religion and Moral Education (the child picks the one for their faith), Physical and Mental Health Education, and Arts and Crafts. Every subject has a four week plan with one topic a week. A week opens once the one before it is finished, and the score for each week shows up for the child, the parent and the class teacher. English and Bangla also have small games: listening to a word and finding its picture, and building a sentence in the right order. Once a week they take a three minute check in which they read a sentence aloud, name a picture in English and answer a question about a short Bangla story.
 
 Parents get a report in green, yellow and red, a list of the exact mistakes their child made, and a short summary that is read aloud in Bangla or English, so that a parent who cannot read the report can still understand it. They also get a five minute activity to do with their child at home. One page shows each lesson the teacher taught next to how the child and the whole class did in it, so the parent can see whether the child is being taught properly. Another page lists the parent's duties and the teacher's notices.
 
@@ -41,7 +41,7 @@ Then open http://localhost:3000 in the browser.
 
 ### How the code is organised
 
-The main screen flow is in `app/page.js`, which takes the user from choosing the school, to choosing their role, to signing in and then to their own section. The screens are in the `components` folder, and the student check is in `components/LearningCheck.js`. The `lib` folder has the helper code: `align.js` checks the words, `useMicListener.js` handles the microphone, `speech.js` reads text aloud, and `data.js` holds the tasks, activities and sample data.
+The main screen flow is in `app/page.js`, which takes the user from choosing the school, to choosing their role, to signing in and then to their own section. The screens are in the `components` folder, and the student check is in `components/LearningCheck.js`. The `lib` folder has the helper code: `align.js` checks the words, `useMicListener.js` handles the microphone, `speech.js` reads text aloud, `curriculum.js` holds the subjects for each class and the weekly practice questions, `progress.js` keeps each child's weekly results on the device, and `data.js` holds the tasks, activities and sample data.
 
 ### What we will build next
 
