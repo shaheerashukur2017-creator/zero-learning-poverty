@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useT } from '../lib/lang';
 import { SKILLS, level } from '../lib/data';
 import { Tabs, SkillRow } from './ui';
-import LearningCheck from './LearningCheck';
+import WeeklyCheck from './WeeklyCheck';
 import SubjectPractice, { SubjectProgress } from './SubjectPractice';
 import { CLASS_BN } from '../lib/roster';
 import { loadProgress, saveProgress, loadFaith, saveFaith } from '../lib/progress';
@@ -20,6 +20,13 @@ export default function StudentApp({ student, classInfo, toast, onFinish }) {
   const onResult = (subject, week, r) => {
     setProgress((p) => {
       const next = { ...p, [subject]: { ...(p[subject] || {}), [week]: r } };
+      saveProgress(cls, sec, student, next);
+      return next;
+    });
+  };
+  const onCheck = (subject, r) => {
+    setProgress((p) => {
+      const next = { ...p, _checks: { ...(p._checks || {}), [subject]: r } };
       saveProgress(cls, sec, student, next);
       return next;
     });
@@ -42,7 +49,10 @@ export default function StudentApp({ student, classInfo, toast, onFinish }) {
         <SubjectPractice cls={cls} progress={progress} onResult={onResult} faith={faith} setFaith={setFaith}
           toast={toast} onStartCheck={() => setTab('check')} />
       )}
-      {tab === 'check' && <LearningCheck student={student} toast={toast} onFinish={onFinish} />}
+      {tab === 'check' && (
+        <WeeklyCheck cls={cls} progress={progress} faith={faith} onCheck={onCheck} student={student}
+          toast={toast} onFinish={onFinish} onPractice={() => setTab('practice')} />
+      )}
       {tab === 'progress' && (
         <div className="grid two">
           <div className="card">

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useT } from '../lib/lang';
 import { SUBJECT_INFO, CLASS_SUBJECTS, FAITHS, WEEKS, faithName, getWeeks, weekTopics, bnNum } from '../lib/curriculum';
-import { pct, summarise } from '../lib/progress';
+import { pct, summarise, checkOf } from '../lib/progress';
 import { stopSpeaking } from '../lib/speech';
 import { LevelPill } from './ui';
 import { PictureQuiz, SentenceBuilder } from './PracticeActivities';
@@ -203,10 +203,10 @@ export default function SubjectPractice({ cls, progress, onResult, faith, setFai
       </div>
       <div className="card" style={{ marginTop: 16, display: 'flex', gap: 14, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <div>
-          <b>{t("This week's reading and speaking check", 'এই সপ্তাহের পড়া ও বলার যাচাই')}</b>
-          <div className="note" style={{ marginTop: 2 }}>{t('4 short steps in Bangla and English, about 3 minutes. Your teacher and parent see the result.', 'বাংলা ও ইংরেজিতে ৪টি ছোট ধাপ, প্রায় ৩ মিনিট। ফল তোমার শিক্ষক ও অভিভাবক দেখবেন।')}</div>
+          <b>{t("This week's subject checks", 'এই সপ্তাহের বিষয়ভিত্তিক যাচাই')}</b>
+          <div className="note" style={{ marginTop: 2 }}>{t('A short check in each subject on the weeks you have finished. Your teacher and parent see the result.', 'প্রতিটি বিষয়ে শেষ করা সপ্তাহগুলোর ওপর ছোট যাচাই। ফল তোমার শিক্ষক ও অভিভাবক দেখবেন।')}</div>
         </div>
-        <button className="btn" id="start-check" onClick={onStartCheck}>{t('Start the check ➜', 'যাচাই শুরু করো ➜')}</button>
+        <button className="btn" id="start-check" onClick={onStartCheck}>{t('Go to weekly checks ➜', 'সাপ্তাহিক যাচাইয়ে যাও ➜')}</button>
       </div>
     </>
   );
@@ -220,13 +220,14 @@ export function SubjectProgress({ cls, progress, faith }) {
       {CLASS_SUBJECTS[cls].map(([sub]) => {
         const sum = summarise(progress[sub]);
         const name = subjectName(sub, cls, faith);
+        const chk = checkOf(progress, sub);
         return (
           <div key={sub} className="skill">
             <div style={{ flex: 1 }}>
               <span className="big">{SUBJECT_INFO[sub].ic}</span>
               <span className="nm">{t(name[0], name[1])}</span>
               <div className="mini" style={{ marginTop: 6, maxWidth: 260 }}><i style={{ width: `${(sum.done / WEEKS) * 100}%` }} /></div>
-              <span className="sc" style={{ marginLeft: 0 }}>{t(`${sum.done} of 4 weeks done`, `৪ সপ্তাহের ${bnNum(sum.done)}টি শেষ`)}{sum.avg !== null && ` · ${sum.avg}%`}</span>
+              <span className="sc" style={{ marginLeft: 0 }}>{t(`${sum.done} of 4 weeks done`, `৪ সপ্তাহের ${bnNum(sum.done)}টি শেষ`)}{sum.avg !== null && ` · ${sum.avg}%`}{chk && t(` · weekly check ${pct(chk)}%`, ` · সাপ্তাহিক যাচাই ${bnNum(pct(chk))}%`)}</span>
             </div>
             {sum.avg !== null ? <LevelPill score={sum.avg} /> : <span className="sc">{t('Not started', 'শুরু হয়নি')}</span>}
           </div>

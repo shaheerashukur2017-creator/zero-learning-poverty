@@ -4,7 +4,7 @@ import { useT } from '../lib/lang';
 import { SKILLS, GRADE_BARS, level, weakest } from '../lib/data';
 import { Tabs, LevelPill } from './ui';
 import { CLASS_SUBJECTS, SUBJECT_INFO, weekTopics, bnNum } from '../lib/curriculum';
-import { loadProgress, summarise } from '../lib/progress';
+import { loadProgress, summarise, checkOf, pct } from '../lib/progress';
 
 const COLOR = { g: 'green', y: 'yellow', r: 'red' };
 
@@ -129,6 +129,7 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
                 <th>{t("This week's topic", 'এই সপ্তাহের বিষয়')}</th>
                 <th>{t('Finished this week', 'এই সপ্তাহ শেষ করেছে')}</th>
                 <th>{t('Class average', 'শ্রেণির গড়')}</th>
+                <th>{t('Weekly check average', 'সাপ্তাহিক যাচাইয়ের গড়')}</th>
                 <th>{t('Need help', 'সাহায্য দরকার')}</th>
               </tr></thead>
               <tbody>
@@ -140,12 +141,15 @@ export default function TeacherApp({ students, toast, onAddLesson, onAddNotice }
                   const avg = scored.length ? Math.round(scored.reduce((a, x) => a + x.avg, 0) / scored.length) : 0;
                   const help = scored.filter((x) => x.avg < 60).length;
                   const tp = weekTopics(sub, 3)[wk];
+                  const checks = all.map((p) => checkOf(p, sub)).filter(Boolean);
+                  const chkAvg = checks.length ? Math.round(checks.reduce((a, c) => a + pct(c), 0) / checks.length) : null;
                   return (
                     <tr key={sub}>
                       <td>{SUBJECT_INFO[sub].ic} {t(SUBJECT_INFO[sub].name[0], SUBJECT_INFO[sub].name[1])}</td>
                       <td>{t(`Week ${wk + 1}: ${tp[0]}`, `সপ্তাহ ${bnNum(wk + 1)}: ${tp[1]}`)}</td>
                       <td>{t(`${finished} of ${students.length}`, `${bnNum(students.length)} জনের ${bnNum(finished)} জন`)}</td>
                       <td><LevelPill score={avg} /> <span className="sc">{avg}%</span></td>
+                      <td>{chkAvg === null ? '–' : <><LevelPill score={chkAvg} /> <span className="sc">{t(`${chkAvg}% · ${checks.length} took it`, `${bnNum(chkAvg)}% · ${bnNum(checks.length)} জন দিয়েছে`)}</span></>}</td>
                       <td>{t(`${help} students`, `${bnNum(help)} জন`)}</td>
                     </tr>
                   );
