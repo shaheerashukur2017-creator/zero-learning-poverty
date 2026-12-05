@@ -2,12 +2,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../lib/lang';
 import { SKILLS, TASKS } from '../lib/data';
-import { align, words } from '../lib/align';
+import { words } from '../lib/align';
 import { speak, stopSpeaking } from '../lib/speech';
 import { useMicListener } from '../lib/useMicListener';
 import { SkillRow } from './ui';
 
 const starsFor = (s) => (s >= 100 ? 3 : s >= 70 ? 2 : s > 0 ? 1 : 0);
+const tokens = (text) => text.replace(/[।.,!?]/g, '').split(/\s+/).filter(Boolean);
+const NEXT_MARK = { ok: 'bad', bad: 'miss', miss: 'ok' };
+const SAY_MARKS = [
+  { l: ['Said "cat" correctly', 'সঠিকভাবে "cat" বলেছে'], s: 'cat' },
+  { l: ['Said it in Bangla ("বিড়াল")', 'বাংলায় বলেছে ("বিড়াল")'], s: 'বিড়াল' },
+  { l: ['Said something else, or nothing', 'অন্য কিছু বলেছে, বা কিছুই বলেনি'], s: '—' },
+];
 
 export default function LearningCheck({ student, toast, onFinish }) {
   const t = useT();
@@ -18,6 +25,7 @@ export default function LearningCheck({ student, toast, onFinish }) {
   const [heard, setHeard] = useState(null);
   const [result, setResult] = useState(null);
   const [chosen, setChosen] = useState(null);
+  const [marks, setMarks] = useState([]);
   const attempts = useRef(0);
   const first = useRef({});
   const mistakes = useRef([]);
@@ -44,21 +52,23 @@ export default function LearningCheck({ student, toast, onFinish }) {
     unsupported: t('This browser cannot use the microphone here. Open the app link in Chrome on your phone or computer.', 'এই ব্রাউজারে এখানে মাইক্রোফোন চালানো যাচ্ছে না। অ্যাপের লিংকটি ফোন বা কম্পিউটারের Chrome-এ খোলো।'),
   }[code]);
 
-  const resetTask = () => { attempts.current = 0; setPhase('idle'); setHeard(null); setResult(null); setChosen(null); setMicErr(null); };
-  const withoutMic = () => { mic.cancel(); setMicErr(null); setHeard(null); setPhase('heard'); };
+  const resetTask = () => { attempts.current = 0; setPhase('idle'); setHeard(null); setResult(null); setChosen(null); setMicErr(null); setMarks([]); };
+  const startMarking = () => setMarks(task.type === 'read' ? tokens(task.text).map(() => 'ok') : []);
+  const withoutMic = () => { mic.cancel(); setMicErr(null); setHeard(null); startMarking(); setPhase('heard'); };
 
   const onMic = () => {
     if (mic.listening) { mic.stop(); return; }
     setPhase('idle'); setHeard(null); setResult(null); setMicErr(null);
     mic.start(
-      ({ spoke, seconds }) => {
+      ({ spoke, seconds, audioUrl }) => {
         if (!spoke) { setPhase('nohear'); return; }
-        const info = { seconds };
+        const info = { seconds, audioUrl };
         if (task.type === 'read') {
           info.count = words(task.text).length;
           info.wpm = Math.round((info.count / seconds) * 60);
         }
         setHeard(info);
+        startMarking();
         setPhase('heard');
       },
       (code) => { setMicErr(errorMsg(code)); },
@@ -74,25 +84,27 @@ export default function LearningCheck({ student, toast, onFinish }) {
     }
   };
 
-  const judge = (opt) => {
-    const said = opt.s;
-    let score; const found = []; let res;
-    if (task.type === 'read') {
-      const a = align(task.text, said);
-      score = a.score;
-      a.ops.forEach((o) => {
-        if (o.t === 'bad') found.push([`Said "${o.s}" instead of "${o.w}"`, `"${o.w}"-এর বদলে বলেছে "${o.s}"`]);
-        if (o.t === 'miss') found.push([`Skipped "${o.w}"`, `"${o.w}" বাদ দিয়েছে`]);
-      });
-      res = { kind: 'read', ops: a.ops, score };
-    } else {
-      if (said === task.answer) score = 100;
-      else if (/[ঀ-৿]/.test(said)) { score = 50; found.push([`Named the cat picture in Bangla ("${said}") instead of English`, `বিড়ালের ছবি ইংরেজির বদলে বাংলায় বলেছে ("${said}")`]); }
-      else { score = 0; found.push([`Called the cat picture "${said}"`, `বিড়ালের ছবিকে বলেছে "${said}"`]); }
-      res = { kind: 'say', said, score };
-    }
+  const saveMarks = () => {
+    const ops = tokens(task.text).map((w, i) => ({ t: marks[i] || 'ok', w }));
+    const ok = ops.filter((o) => o.t === 'ok').length;
+    const score = Math.round((ok / ops.length) * 100);
+    const found = [];
+    ops.forEach((o) => {
+      if (o.t === 'bad') found.push([`Read "${o.w}" wrongly`, `"${o.w}" ভুল পড়েছে`]);
+      if (o.t === 'miss') found.push([`Skipped "${o.w}"`, `"${o.w}" বাদ দিয়েছে`]);
+    });
     record(score, found);
-    setResult(res);
+    setResult({ kind: 'read', ops, score });
+    setPhase('result');
+  };
+
+  const judgeSay = (said) => {
+    let score; const found = [];
+    if (said === task.answer) score = 100;
+    else if (said === 'বিড়াল') { score = 50; found.push(['Named the cat picture in Bangla ("বিড়াল") instead of English', 'বিড়ালের ছবি ইংরেজির বদলে বাংলায় বলেছে ("বিড়াল")']); }
+    else { score = 0; found.push(['Could not name the cat picture in English', 'বিড়ালের ছবির ইংরেজি নাম বলতে পারেনি']); }
+    record(score, found);
+    setResult({ kind: 'say', said, score });
     setPhase('result');
   };
 
@@ -105,7 +117,7 @@ export default function LearningCheck({ student, toast, onFinish }) {
     setPhase('result');
   };
 
-  const retry = () => { setPhase('idle'); setHeard(null); setResult(null); setChosen(null); setMicErr(null); };
+  const retry = () => { setPhase('idle'); setHeard(null); setResult(null); setChosen(null); setMicErr(null); setMarks([]); };
 
   const next = () => {
     if (ti < TASKS.length - 1) { setTi(ti + 1); resetTask(); return; }
@@ -190,10 +202,29 @@ export default function LearningCheck({ student, toast, onFinish }) {
             {heard.wpm ? t(` · ${heard.count} words in ${heard.seconds.toFixed(1)} s ≈ ${heard.wpm} words per minute`, ` · ${heard.seconds.toFixed(1)} সেকেন্ডে ${heard.count}টি শব্দ ≈ মিনিটে ${heard.wpm}টি শব্দ`) : ''}
           </div>
         )}
+        {heard && heard.audioUrl && (phase === 'heard' || phase === 'result') && (
+          <div style={{ textAlign: 'center', marginTop: 10 }}>
+            <audio controls src={heard.audioUrl} style={{ width: '100%', maxWidth: 360 }} />
+            <div className="note" style={{ marginTop: 2 }}>{t('Recording of the child, kept only on this device', 'শিশুর রেকর্ডিং, শুধু এই ডিভাইসে রাখা')}</div>
+          </div>
+        )}
         {phase === 'heard' && (
           <div className="demo on" id="demo">
-            <div className="lab">{t('What did you say? Tap the closest match.', 'তুমি কী বলেছ? সবচেয়ে কাছেরটিতে চাপ দাও।')}</div>
-            <div className="opts">{task.opts.map((o, i) => <button key={i} onClick={() => judge(o)}>{t(o.l[0], o.l[1])}</button>)}</div>
+            <div className="lab">👩‍🏫 {t('Teacher or parent check', 'শিক্ষক বা অভিভাবকের যাচাই')}</div>
+            {task.type === 'read' ? (<>
+              <p style={{ margin: '0 0 8px' }}>{t('Listen to the child, then tap any word that was read wrong. Tap it again if the word was skipped.', 'শিশুর পড়া শুনুন, তারপর যে শব্দ ভুল পড়েছে তাতে চাপ দিন। শব্দ বাদ দিলে আবার চাপ দিন।')}</p>
+              <div className="words" style={{ justifyContent: 'flex-start' }}>
+                {tokens(task.text).map((w, i) => (
+                  <button key={i} className={`wd ${marks[i] || 'ok'}`} style={{ cursor: 'pointer' }} onClick={() => setMarks((m) => m.map((x, j) => (j === i ? NEXT_MARK[x] : x)))}>
+                    {w}<small>{marks[i] === 'bad' ? t('wrong', 'ভুল') : marks[i] === 'miss' ? t('skipped', 'বাদ') : t('correct', 'ঠিক')}</small>
+                  </button>
+                ))}
+              </div>
+              <button className="btn" id="save-marks" onClick={saveMarks}>{t('Save marking ✓', 'মূল্যায়ন সংরক্ষণ করুন ✓')}</button>
+            </>) : (<>
+              <p style={{ margin: '0 0 8px' }}>{t('What did the child say?', 'শিশু কী বলেছে?')}</p>
+              <div className="opts">{SAY_MARKS.map((o, i) => <button key={i} onClick={() => judgeSay(o.s)}>{t(o.l[0], o.l[1])}</button>)}</div>
+            </>)}
           </div>
         )}
       </>)}
@@ -204,7 +235,7 @@ export default function LearningCheck({ student, toast, onFinish }) {
             <div className="words">
               {result.ops.map((o, i) => (
                 o.t === 'ok' ? <span key={i} className="wd ok">{o.w}</span>
-                : o.t === 'bad' ? <span key={i} className="wd bad">{o.w}<small>{t('you said: ', 'তুমি বলেছ: ')}{o.s}</small></span>
+                : o.t === 'bad' ? <span key={i} className="wd bad">{o.w}<small>{o.s ? <>{t('you said: ', 'তুমি বলেছ: ')}{o.s}</> : t('read wrong', 'ভুল পড়া')}</small></span>
                 : o.t === 'miss' ? <span key={i} className="wd miss">{o.w}<small>{t('skipped', 'বাদ পড়েছে')}</small></span>
                 : <span key={i} className="wd extra">+{o.s}<small>{t('extra', 'বাড়তি')}</small></span>
               ))}
@@ -222,7 +253,7 @@ export default function LearningCheck({ student, toast, onFinish }) {
           </>)}
           {result.kind === 'say' && (<>
             <div className="words">
-              <span className={`wd ${result.score === 100 ? 'ok' : 'bad'}`}>{result.said}
+              <span className={`wd ${result.score === 100 ? 'ok' : 'bad'}`}>{result.said === '—' ? '?' : result.said}
                 {result.score === 50 && <small>{t('Bangla word', 'বাংলা শব্দ')}</small>}
                 {result.score === 0 && <small>{t('not right', 'সঠিক নয়')}</small>}
               </span>
